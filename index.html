@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Muhasebe Defteri</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+  </div>
+
+  <header>
+    <h1>Muhasebe Defteri <span>gelir • gider • değişim</span></h1>
+    <div class="header-actions">
+      <button class="ghost" id="btnRefresh">↻ Yenile</button>
+      <button class="ghost" id="btnExportCsv">⬇ CSV İndir</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ÖZET -->
+    <section>
+      <h2>Özet</h2>
+      <div class="summary-grid">
+        <div class="summary-card green">
+          <span class="label">Toplam Gelir</span>
+          <span class="value" id="sumIncome">₺0,00</span>
+        </div>
+        <div class="summary-card red">
+          <span class="label">Toplam Gider</span>
+          <span class="value" id="sumExpense">₺0,00</span>
+        </div>
+        <div class="summary-card blue">
+          <span class="label">Net Bakiye</span>
+          <span class="value" id="sumNet">₺0,00</span>
+        </div>
+        <div class="summary-card yellow">
+          <span class="label">Kayıt Sayısı</span>
+          <span class="value" id="sumCount">0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- YENİ KAYIT -->
+    <section>
+      <h2>Yeni Kayıt Ekle</h2>
+      <form id="recordForm" class="form-grid">
+        <div class="field">
+          <label for="type">Tür</label>
+          <select id="type" required>
+            <option value="gelir">Gelir</option>
+            <option value="gider">Gider</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="date">Tarih</label>
+          <input type="date" id="date" required />
+        </div>
+        <div class="field">
+          <label for="category">Kategori</label>
+          <input type="text" id="category" list="categoryList" placeholder="Örn: Kira, Maaş, Satış" required />
+          <datalist id="categoryList">
+            <option value="Satış"></option>
+            <option value="Maaş"></option>
+            <option value="Kira"></option>
+            <option value="Fatura"></option>
+            <option value="Vergi"></option>
+            <option value="Market"></option>
+            <option value="Ulaşım"></option>
+            <option value="Diğer"></option>
+          </datalist>
+        </div>
+        <div class="field">
+          <label for="amount">Tutar (₺)</label>
+          <input type="number" id="amount" step="0.01" min="0.01" placeholder="0,00" required />
+        </div>
+        <div class="field">
+          <label for="note">Not</label>
+          <input type="text" id="note" placeholder="Açıklama (opsiyonel)" />
+        </div>
+        <div class="field">
+          <label>&nbsp;</label>
+          <button type="submit" class="primary">+ Kaydet</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- KAYITLAR / DEĞİŞİM -->
+    <section>
+      <h2>Kayıtlar</h2>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="all">Tüm Kayıtlar</button>
+        <button class="tab" data-tab="change">Değişim Tablosu</button>
+        <button class="tab" data-tab="category">Kategori Özeti</button>
+      </div>
+
+      <!-- TÜM KAYITLAR -->
+      <div class="tab-panel active" id="panel-all">
+        <div class="filter-row">
+          <div class="field">
+            <label>Ara (kategori / not)</label>
+            <input type="text" id="filterSearch" placeholder="Ara..." />
+          </div>
+          <div class="field">
+            <label>Tür</label>
+            <select id="filterType">
+              <option value="all">Tümü</option>
+              <option value="gelir">Gelir</option>
+              <option value="gider">Gider</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Başlangıç</label>
+            <input type="date" id="filterFrom" />
+          </div>
+          <div class="field">
+            <label>Bitiş</label>
+            <input type="date" id="filterTo" />
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tarih</th>
+                <th>Tür</th>
+                <th>Kategori</th>
+                <th>Not</th>
+                <th>Tutar</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="recordsBody"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="recordsEmpty" style="display:none;">Henüz kayıt yok.</div>
+      </div>
+
+      <!-- DEĞİŞİM TABLOSU -->
+      <div class="tab-panel" id="panel-change">
+        <p style="color:var(--text-dim); font-size:0.85rem; margin-bottom:14px;">
+          Aylık gelir / gider ve bir önceki aya göre değişim.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ay</th>
+                <th>Gelir</th>
+                <th>Gider</th>
+                <th>Net</th>
+                <th>Gelir Değişimi</th>
+                <th>Gider Değişimi</th>
+                <th>Net Değişimi</th>
+              </tr>
+            </thead>
+            <tbody id="changeBody"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="changeEmpty" style="display:none;">Değişim verisi yok.</div>
+      </div>
+
+      <!-- KATEGORİ ÖZETİ -->
+      <div class="tab-panel" id="panel-category">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kategori</th>
+                <th>Tür</th>
+                <th>Toplam</th>
+                <th>Kayıt</th>
+              </tr>
+            </thead>
+            <tbody id="categoryBody"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="categoryEmpty" style="display:none;">Kategori verisi yok.</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Muhasebe Defteri • Firebase Firestore ile senkronize</footer>
+
+  <div id="toast"></div>
+
+  <script type="module">
+    // ================= FIREBASE =================
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      deleteDoc,
+      doc,
+      onSnapshot,
+      serverTimestamp,
+      query,
+      orderBy
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA2rDirhlbXNg5Ns1IXdVobQ37f6RC_Ems",
+      authDomain: "muhasebe-defteri-1b126.firebaseapp.com",
+      projectId: "muhasebe-defteri-1b126",
+      storageBucket: "muhasebe-defteri-1b126.firebasestorage.app",
+      messagingSenderId: "681312030479",
+      appId: "1:681312030479:web:42db69ffc5bef1eb1d387a"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // ================= DURUM =================
+    let records = [];          // tüm kayıtlar
+    let unsubscribe = null;
+
+    // ================= YARDIMCILAR =================
+    const $ = (id) => document.getElementById(id);
+
+    const tl = new Intl.NumberFormat("tr-TR", {
+      style: "currency",
+      currency: "TRY",
+      minimumFractionDigits: 2
+    });
+
+    const fmt = (n) => tl.format(Number(n) || 0);
+
+    function toast(msg, isError = false) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.toggle("error", isError);
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function setLoading(show) {
+      $("loadingOverlay").classList.toggle("hidden", !show);
+    }
+
+    function todayISO() {
+      return new Date().toISOString().split("T")[0];
+    }
+
+    // Ay anahtarı: "2024-05"
+    function monthKey(dateStr) {
+      return dateStr ? dateStr.slice(0, 7) : "";
+    }
+
+    function monthLabel(key) {
+      const [y, m] = key.split("-");
+      const names = ["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"];
+      return `${names[Number(m) - 1]} ${y}`;
+    }
+
+    function changeClass(prev, curr) {
+      if (prev === 0 && curr === 0) return "change-neutral";
+      if (prev === 0) return "change-positive";
+      const diff = curr - prev;
+      if (diff > 0) return "change-positive";
+      if (diff < 0) return "change-negative";
+      return "change-neutral";
+    }
+
+    function changeText(prev, curr) {
+      if (prev === 0 && curr === 0) return "—";
+      if (prev === 0) return "yeni";
+      const pct = ((curr - prev) / Math.abs(prev)) * 100;
+      const sign = pct > 0 ? "+" : "";
+      return `${sign}${pct.toFixed(1)}%`;
+    }
+
+    // ================= FIREBASE DİNLE =================
+    function listenRecords() {
+      if (unsubscribe) unsubscribe();
+      const q = query(collection(db, "records"), orderBy("date", "desc"));
+      unsubscribe = onSnapshot(
+        q,
+        (snap) => {
+          records = snap.docs.map((d) => {
+            const data = d.data();
+            return {
+              id: d.id,
+              type: data.type || "gider",
+              date: data.date || "",
+              category: data.category || "Diğer",
+              amount: Number(data.amount) || 0,
+              note: data.note || "",
+              createdAt: data.createdAt?.toMillis?.() || 0
+            };
+          });
+          renderAll();
+          setLoading(false);
+        },
+        (err) => {
+          console.error("Firestore dinleme hatası:", err);
+          toast("Veriler yüklenemedi: " + err.message, true);
+          setLoading(false);
+        }
+      );
+    }
+
+    // ================= RENDER =================
+    function renderAll() {
+      renderSummary();
+      renderRecords();
+      renderChange();
+      renderCategory();
+    }
+
+    function renderSummary() {
+      let inc = 0, exp = 0;
+      records.forEach((r) => {
+        if (r.type === "gelir") inc += r.amount;
+        else exp += r.amount;
+      });
+      $("sumIncome").textContent = fmt(inc);
+      $("sumExpense").textContent = fmt(exp);
+      $("sumNet").textContent = fmt(inc - exp);
+      $("sumCount").textContent = records.length;
+    }
+
+    function getFilteredRecords() {
+      const search = $("filterSearch").value.trim().toLowerCase();
+      const type = $("filterType").value;
+      const from = $("filterFrom").value;
+      const to = $("filterTo").value;
+
+      return records.filter((r) => {
+        if (type !== "all" && r.type !== type) return false;
+        if (from && r.date < from) return false;
+        if (to && r.date > to) return false;
+        if (search) {
+          const hay = (r.category + " " + r.note).toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderRecords() {
+      const list = getFilteredRecords();
+      const body = $("recordsBody");
+      body.innerHTML = "";
+      $("recordsEmpty").style.display = list.length ? "none" : "block";
+
+      list.forEach((r) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${r.date || "-"}</td>
+          <td><span class="badge ${r.type}">${r.type === "gelir" ? "Gelir" : "Gider"}</span></td>
+          <td>${escapeHtml(r.category)}</td>
+          <td>${escapeHtml(r.note) || "-"}</td>
+          <td class="amount ${r.type === "gelir" ? "green" : "red"}">
+            ${r.type === "gelir" ? "+" : "-"}${fmt(r.amount)}
+          </td>
+          <td>
+            <button class="danger" data-del="${r.id}" title="Sil">Sil</button>
+          </td>
+        `;
+        body.appendChild(tr);
+      });
+    }
+
+    function renderChange() {
+      // Aylık toplamlar
+      const map = {};
+      records.forEach((r) => {
+        const key = monthKey(r.date);
+        if (!key) return;
+        if (!map[key]) map[key] = { inc: 0, exp: 0 };
+        if (r.type === "gelir") map[key].inc += r.amount;
+        else map[key].exp += r.amount;
+      });
+
+      const keys = Object.keys(map).sort(); // eskiden yeniye
+      const body = $("changeBody");
+      body.innerHTML = "";
+      $("changeEmpty").style.display = keys.length ? "none" : "block";
+
+      let prev = null;
+      keys.forEach((k) => {
+        const cur = map[k];
+        const net = cur.inc - cur.exp;
+        const prevInc = prev ? prev.inc : 0;
+        const prevExp = prev ? prev.exp : 0;
+        const prevNet = prev ? prev.inc - prev.exp : 0;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${monthLabel(k)}</td>
+          <td class="amount green">${fmt(cur.inc)}</td>
+          <td class="amount red">${fmt(cur.exp)}</td>
+          <td class="amount ${net >= 0 ? "green" : "red"}">${fmt(net)}</td>
+          <td class="${changeClass(prevInc, cur.inc)}">${changeText(prevInc, cur.inc)}</td>
+          <td class="${changeClass(prevExp, cur.exp)}">${changeText(prevExp, cur.exp)}</td>
+          <td class="${changeClass(prevNet, net)}">${changeText(prevNet, net)}</td>
+        `;
+        body.appendChild(tr);
+        prev = cur;
+      });
+    }
+
+    function renderCategory() {
+      const map = {};
+      records.forEach((r) => {
+        const key = r.type + "|" + r.category;
+        if (!map[key]) map[key] = { type: r.type, category: r.category, total: 0, count: 0 };
+        map[key].total += r.amount;
+        map[key].count += 1;
+      });
+
+      const list = Object.values(map).sort((a, b) => b.total - a.total);
+      const body = $("categoryBody");
+      body.innerHTML = "";
+      $("categoryEmpty").style.display = list.length ? "none" : "block";
+
+      list.forEach((c) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${escapeHtml(c.category)}</td>
+          <td><span class="badge ${c.type}">${c.type === "gelir" ? "Gelir" : "Gider"}</span></td>
+          <td class="amount ${c.type === "gelir" ? "green" : "red"}">${fmt(c.total)}</td>
+          <td>${c.count}</td>
+        `;
+        body.appendChild(tr);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    // ================= EKLE =================
+    $("recordForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const type = $("type").value;
+      const date = $("date").value;
+      const category = $("category").value.trim();
+      const amount = parseFloat($("amount").value);
+      const note = $("note").value.trim();
+
+      if (!date || !category || !(amount > 0)) {
+        toast("Lütfen tüm alanları doğru doldurun.", true);
+        return;
+      }
+
+      try {
+        await addDoc(collection(db, "records"), {
+          type,
+          date,
+          category,
+          amount,
+          note,
+          createdAt: serverTimestamp()
+        });
+        $("recordForm").reset();
+        $("date").value = todayISO();
+        toast("Kayıt eklendi ✓");
+      } catch (err) {
+        console.error(err);
+        toast("Kayıt eklenemedi: " + err.message, true);
+      }
+    });
+
+    // ================= SİL =================
+    $("recordsBody").addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-del]");
+      if (!btn) return;
+      const id = btn.getAttribute("data-del");
+      if (!confirm("Bu kaydı silmek istediğinize emin misiniz?")) return;
+      try {
+        await deleteDoc(doc(db, "records", id));
+        toast("Kayıt silindi.");
+      } catch (err) {
+        toast("Silinemedi: " + err.message, true);
+      }
+    });
+
+    // ================= FİLTRE =================
+    ["filterSearch", "filterType", "filterFrom", "filterTo"].forEach((id) => {
+      $(id).addEventListener("input", renderRecords);
+      $(id).addEventListener("change", renderRecords);
+    });
+
+    // ================= SEKMELER =================
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        tab.classList.add("active");
+        $("panel-" + tab.dataset.tab).classList.add("active");
+      });
+    });
+
+    // ================= YENİLE =================
+    $("btnRefresh").addEventListener("click", () => {
+      setLoading(true);
+      listenRecords();
+    });
+
+    // ================= CSV =================
+    $("btnExportCsv").addEventListener("click", () => {
+      const list = getFilteredRecords();
+      if (!list.length) {
+        toast("İndirilecek kayıt yok.", true);
+        return;
+      }
+      const header = ["Tarih", "Tür", "Kategori", "Not", "Tutar"];
+      const rows = list.map((r) => [
+        r.date,
+        r.type === "gelir" ? "Gelir" : "Gider",
+        r.category,
+        r.note,
+        r.amount.toFixed(2).replace(".", ",")
+      ]);
+      const csv = [header, ...rows]
+        .map((row) => row.map((v) => `"${String(v).replaceAll('"', '""')}"`).join(";"))
+        .join("\n");
+
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `muhasebe_${todayISO()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast("CSV indirildi.");
+    });
+
+    // ================= BAŞLAT =================
+    $("date").value = todayISO();
+    setLoading(true);
+    listenRecords();
+  </script>
+</body>
+</html>

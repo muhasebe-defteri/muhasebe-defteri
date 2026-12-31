@@ -42,6 +42,7 @@
       <button class="drawer-item" data-view="apartments"><span class="ico">🏠</span> Satılan Daireler</button>
       <button class="drawer-item" data-view="stock"><span class="ico">📦</span> Stok</button>
       <div class="drawer-section">Muhasebe</div>
+      <button class="drawer-item" data-view="faturaKes"><span class="ico">📄</span> Fatura Kes</button>
       <button class="drawer-item" data-view="records"><span class="ico">📋</span> Kayıtlar</button>
       <button class="drawer-item" data-view="change"><span class="ico">📈</span> Değişim Tablosu</button>
       <button class="drawer-item" data-view="category"><span class="ico">🏷️</span> Kategori Özeti</button>
@@ -337,6 +338,163 @@
           </table>
         </div>
         <div class="empty" id="stockEmpty" style="display:none;">Henüz stok kaydı yok.</div>
+      </div>
+    </div>
+
+    <!-- ========== FATURA KES ========== -->
+    <div class="view" data-view="faturaKes">
+      <h2>Fatura Kes</h2>
+      <p style="color:var(--text-dim); font-size:0.8rem; margin-bottom:12px;">
+        Yazdırılabilir / PDF fatura oluşturur. GİB e-Fatura gönderimi yapmaz.
+      </p>
+
+      <div class="panel">
+        <h3>Firma Bilgileri (Satıcı)</h3>
+        <form id="companyForm" class="form-grid">
+          <div class="field full">
+            <label for="companyName">Firma Ünvanı</label>
+            <input type="text" id="companyName" required />
+          </div>
+          <div class="field">
+            <label for="companyTaxOffice">Vergi Dairesi</label>
+            <input type="text" id="companyTaxOffice" required />
+          </div>
+          <div class="field">
+            <label for="companyTaxNo">VKN / TCKN</label>
+            <input type="text" id="companyTaxNo" required />
+          </div>
+          <div class="field full">
+            <label for="companyAddress">Adres</label>
+            <input type="text" id="companyAddress" required />
+          </div>
+          <div class="field">
+            <label for="companyPhone">Telefon</label>
+            <input type="text" id="companyPhone" />
+          </div>
+          <div class="field">
+            <label for="companyEmail">E-posta</label>
+            <input type="email" id="companyEmail" />
+          </div>
+          <div class="field full">
+            <button type="submit" class="primary" style="width:100%;">Firma Bilgilerini Kaydet</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h3 id="invoiceFormTitle">Yeni Fatura</h3>
+        <form id="invoiceForm">
+          <div class="form-grid">
+            <div class="field">
+              <label for="invoiceNo">Fatura No</label>
+              <input type="text" id="invoiceNo" required placeholder="Örn: 2026-0001" />
+            </div>
+            <div class="field">
+              <label for="invoiceDate">Tarih</label>
+              <input type="date" id="invoiceDate" required />
+            </div>
+            <div class="field">
+              <label for="invoicePayment">Ödeme Şekli</label>
+              <select id="invoicePayment">
+                <option value="">Seçiniz</option>
+                <option value="Nakit">Nakit</option>
+                <option value="Havale/EFT">Havale/EFT</option>
+                <option value="Kredi Kartı">Kredi Kartı</option>
+                <option value="Çek">Çek</option>
+                <option value="Diğer">Diğer</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="invoice-section-title">Alıcı Bilgileri</div>
+          <div class="form-grid">
+            <div class="field full">
+              <label for="buyerName">Alıcı Ünvanı / Ad Soyad</label>
+              <input type="text" id="buyerName" required />
+            </div>
+            <div class="field">
+              <label for="buyerTaxOffice">Vergi Dairesi</label>
+              <input type="text" id="buyerTaxOffice" />
+            </div>
+            <div class="field">
+              <label for="buyerTaxNo">VKN / TCKN</label>
+              <input type="text" id="buyerTaxNo" />
+            </div>
+            <div class="field full">
+              <label for="buyerAddress">Adres</label>
+              <input type="text" id="buyerAddress" />
+            </div>
+            <div class="field">
+              <label for="buyerPhone">Telefon</label>
+              <input type="text" id="buyerPhone" />
+            </div>
+            <div class="field">
+              <label for="buyerEmail">E-posta</label>
+              <input type="email" id="buyerEmail" />
+            </div>
+          </div>
+
+          <div class="invoice-section-title">Kalemler</div>
+          <div class="table-wrap">
+            <table class="invoice-items-table">
+              <thead>
+                <tr>
+                  <th>Mal / Hizmet</th>
+                  <th>Miktar</th>
+                  <th>Birim</th>
+                  <th>Birim Fiyat (₺)</th>
+                  <th>KDV %</th>
+                  <th>Satır Tutarı (KDV Dahil)</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="invoiceItemsBody"></tbody>
+            </table>
+          </div>
+          <button type="button" class="ghost" id="btnAddInvoiceItem" style="margin-top:10px;">＋ Kalem Ekle</button>
+
+          <div class="invoice-totals">
+            <div><span>Mal / Hizmet Toplamı</span><strong id="invoiceSubtotal">₺0,00</strong></div>
+            <div><span>KDV Toplamı</span><strong id="invoiceVatTotal">₺0,00</strong></div>
+            <div class="grand"><span>Genel Toplam</span><strong id="invoiceGrandTotal">₺0,00</strong></div>
+          </div>
+
+          <div class="field full" style="margin-top:12px;">
+            <label for="invoiceNote">Not</label>
+            <input type="text" id="invoiceNote" placeholder="Faturaya eklenecek not (opsiyonel)" />
+          </div>
+
+          <div class="invoice-form-actions">
+            <button type="button" class="ghost" id="btnInvoiceReset">Temizle</button>
+            <button type="submit" class="primary" id="btnInvoiceSave">Kaydet ve Önizle</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h3>Kesilen Faturalar</h3>
+        <div class="filter-row">
+          <div class="field">
+            <label>Fatura Ara</label>
+            <input type="text" id="issuedInvoicesSearch" placeholder="fatura no / alıcı" />
+          </div>
+        </div>
+        <div class="summary-grid" id="issuedInvoicesSummary" style="margin-bottom:16px;"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fatura No</th>
+                <th>Tarih</th>
+                <th>Alıcı</th>
+                <th>Toplam</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="issuedInvoicesBody"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="issuedInvoicesEmpty" style="display:none;">Henüz fatura kesilmedi.</div>
       </div>
     </div>
 
@@ -712,6 +870,20 @@
     </div>
   </div>
 
+  <!-- ============ FATURA ÖNİZLEME MODAL ============ -->
+  <div class="modal-backdrop hidden invoice-preview-backdrop" id="invoicePreviewModal">
+    <div class="modal invoice-preview-modal">
+      <div class="invoice-toolbar">
+        <h3>Fatura Önizleme</h3>
+        <div class="invoice-toolbar-actions">
+          <button type="button" class="primary" id="btnInvoicePrint">🖨️ Yazdır / PDF</button>
+          <button type="button" class="ghost" id="btnInvoicePreviewClose">Kapat</button>
+        </div>
+      </div>
+      <div id="invoicePrintArea"></div>
+    </div>
+  </div>
+
   <footer>Muhasebe Defteri • Firebase Firestore ile senkronize</footer>
 
   <div id="toast"></div>
@@ -720,7 +892,7 @@
     // ================= FIREBASE =================
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getFirestore, collection, addDoc, deleteDoc, doc, updateDoc,
+      getFirestore, collection, addDoc, deleteDoc, doc, updateDoc, setDoc,
       onSnapshot, serverTimestamp, query, orderBy
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -834,6 +1006,7 @@
       if (view === "category") renderCategory();
       if (view === "stock") renderStock();
       if (MODULE_DEFS[view]) renderModule(view);
+      if (view === "faturaKes") renderInvoiceList();
       if (view === "summary") renderSummary();
     }
 
@@ -908,6 +1081,7 @@
       if (currentView === "chart") renderChart();
       if (currentView === "stock") renderStock();
       if (MODULE_DEFS[currentView]) renderModule(currentView);
+      if (currentView === "faturaKes") renderInvoiceList();
     }
 
     function renderSummary() {
@@ -2073,6 +2247,571 @@
       });
     }
 
+    // ================= FATURA KES =================
+    let issuedInvoices = [];
+    let unsubscribeIssued = null;
+    let companyInfo = {};
+    let unsubscribeCompany = null;
+    let invoiceEditingId = null;
+
+    const invoiceItemUnits = ["Adet", "m²", "m³", "Ton", "Kg", "m", "Paket", "Saat", "Gün", "Diğer"];
+    const invoiceVatRates = [0, 1, 8, 10, 18, 20];
+
+    function trDate(iso) {
+      if (!iso) return "-";
+      const [y, m, d] = String(iso).split("-");
+      return y && m && d ? `${d}.${m}.${y}` : iso;
+    }
+
+    function trNumberToWords(n) {
+      const ones = ["", "Bir", "İki", "Üç", "Dört", "Beş", "Altı", "Yedi", "Sekiz", "Dokuz"];
+      const tens = ["", "On", "Yirmi", "Otuz", "Kırk", "Elli", "Altmış", "Yetmiş", "Seksen", "Doksan"];
+      const scales = ["", "Bin", "Milyon", "Milyar", "Trilyon"];
+      const three = (x) => {
+        let out = "";
+        const h = Math.floor(x / 100), t = Math.floor((x % 100) / 10), o = x % 10;
+        if (h) out += (h === 1 ? "Yüz" : ones[h] + " Yüz");
+        if (t) out += (out ? " " : "") + tens[t];
+        if (o) out += (out ? " " : "") + ones[o];
+        return out;
+      };
+      if (n === 0) return "Sıfır";
+      const parts = [];
+      let i = 0;
+      while (n > 0) {
+        const g = n % 1000;
+        if (g > 0) {
+          let word;
+          if (i === 1 && g === 1) word = "Bin";
+          else word = three(g) + (scales[i] ? " " + scales[i] : "");
+          parts.unshift(word);
+        }
+        n = Math.floor(n / 1000);
+        i++;
+      }
+      return parts.join(" ");
+    }
+
+    function amountInWords(amount) {
+      const cents = Math.round((Number(amount) || 0) * 100);
+      const lira = Math.floor(cents / 100);
+      const kurus = cents % 100;
+      let text = trNumberToWords(lira) + " Türk Lirası";
+      if (kurus > 0) text += " " + trNumberToWords(kurus) + " Kuruş";
+      return text;
+    }
+
+    const invoiceMoneyFmt = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const invoiceMoney = (n) => invoiceMoneyFmt.format(Number(n) || 0) + " TL";
+
+    function invoiceOptions(values, selected) {
+      return values.map((v) => `<option value="${v}"${String(v) === String(selected) ? " selected" : ""}>${v}</option>`).join("");
+    }
+
+    function addInvoiceItem(item = {}) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input type="text" class="inv-desc" value="${escapeHtml(item.description || "")}" placeholder="Mal / hizmet açıklaması" /></td>
+        <td><input type="number" class="inv-qty" step="0.01" min="0" value="${item.qty ?? ""}" placeholder="0" /></td>
+        <td><select class="inv-unit">${invoiceOptions(invoiceItemUnits, item.unit || "Adet")}</select></td>
+        <td><input type="number" class="inv-price" step="0.01" min="0" value="${item.price ?? ""}" placeholder="0,00" /></td>
+        <td><select class="inv-vat">${invoiceOptions(invoiceVatRates, item.vatRate ?? 20)}</select></td>
+        <td><span class="invoice-item-line-total">₺0,00</span></td>
+        <td><button type="button" class="danger invoice-item-remove" title="Kalemi kaldır">✕</button></td>
+      `;
+      $("invoiceItemsBody").appendChild(tr);
+    }
+
+    function recalcInvoice() {
+      let subtotal = 0, vatTotal = 0, grandTotal = 0;
+      Array.from(document.querySelectorAll("#invoiceItemsBody tr")).forEach((tr) => {
+        const qty = Number(tr.querySelector(".inv-qty").value) || 0;
+        const price = Number(tr.querySelector(".inv-price").value) || 0;
+        const rate = Number(tr.querySelector(".inv-vat").value) || 0;
+        const lineSubtotal = Math.round(qty * price * 100) / 100;
+        const lineVat = Math.round(lineSubtotal * rate / 100 * 100) / 100;
+        const lineTotal = Math.round((lineSubtotal + lineVat) * 100) / 100;
+        tr.querySelector(".invoice-item-line-total").textContent = fmt(lineTotal);
+        subtotal += lineSubtotal;
+        vatTotal += lineVat;
+        grandTotal += lineTotal;
+      });
+      $("invoiceSubtotal").textContent = fmt(subtotal);
+      $("invoiceVatTotal").textContent = fmt(vatTotal);
+      $("invoiceGrandTotal").textContent = fmt(grandTotal);
+    }
+
+    function collectInvoiceItems() {
+      const rows = Array.from(document.querySelectorAll("#invoiceItemsBody tr"));
+      const items = [];
+      for (const tr of rows) {
+        const description = tr.querySelector(".inv-desc").value.trim();
+        const qtyRaw = tr.querySelector(".inv-qty").value;
+        const priceRaw = tr.querySelector(".inv-price").value;
+        const unit = tr.querySelector(".inv-unit").value;
+        const vatRate = Number(tr.querySelector(".inv-vat").value) || 0;
+        if (!description && !qtyRaw && !priceRaw) continue;
+        if (!description) return { error: "Lütfen her kalem için mal/hizmet açıklaması girin." };
+        const qty = Number(qtyRaw);
+        const price = Number(priceRaw);
+        if (!isFinite(qty) || qty <= 0) return { error: `"${description}" için geçerli bir miktar girin.` };
+        if (!isFinite(price) || price < 0) return { error: `"${description}" için geçerli bir birim fiyat girin.` };
+        if (!invoiceVatRates.includes(vatRate)) return { error: `"${description}" için geçerli bir KDV oranı seçin.` };
+        const subtotal = Math.round(qty * price * 100) / 100;
+        const vat = Math.round(subtotal * vatRate / 100 * 100) / 100;
+        items.push({ description, qty, unit, price, vatRate, subtotal, vat, total: Math.round((subtotal + vat) * 100) / 100 });
+      }
+      if (!items.length) return { error: "En az bir kalem ekleyin." };
+      return { items };
+    }
+
+    function readCompanyForm() {
+      return {
+        name: $("companyName").value.trim(),
+        taxOffice: $("companyTaxOffice").value.trim(),
+        taxNo: $("companyTaxNo").value.trim(),
+        address: $("companyAddress").value.trim(),
+        phone: $("companyPhone").value.trim(),
+        email: $("companyEmail").value.trim()
+      };
+    }
+
+    function fillCompanyForm(data) {
+      $("companyName").value = data.name || "";
+      $("companyTaxOffice").value = data.taxOffice || "";
+      $("companyTaxNo").value = data.taxNo || "";
+      $("companyAddress").value = data.address || "";
+      $("companyPhone").value = data.phone || "";
+      $("companyEmail").value = data.email || "";
+    }
+
+    function companyComplete(c) {
+      return !!(c.name && c.taxOffice && c.taxNo && c.address);
+    }
+
+    function sameCompany(a, b) {
+      return ["name", "taxOffice", "taxNo", "address", "phone", "email"].every((k) => (a[k] || "") === (b[k] || ""));
+    }
+
+    async function persistCompanyInfo(company) {
+      await setDoc(doc(db, "settings", "company"), { ...company, updatedAt: serverTimestamp() }, { merge: true });
+      companyInfo = { ...company };
+    }
+
+    function listenCompany() {
+      if (unsubscribeCompany) unsubscribeCompany();
+      unsubscribeCompany = onSnapshot(doc(db, "settings", "company"), (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+        companyInfo = {
+          name: data.name || "",
+          taxOffice: data.taxOffice || "",
+          taxNo: data.taxNo || "",
+          address: data.address || "",
+          phone: data.phone || "",
+          email: data.email || ""
+        };
+        fillCompanyForm(companyInfo);
+      }, (err) => {
+        console.error(err);
+        toast("Firma bilgileri yüklenemedi: " + err.message, true);
+      });
+    }
+
+    function listenIssuedInvoices() {
+      if (unsubscribeIssued) unsubscribeIssued();
+      const q = query(collection(db, "issuedInvoices"), orderBy("date", "desc"));
+      unsubscribeIssued = onSnapshot(q, (snap) => {
+        issuedInvoices = snap.docs.map((d) => {
+          const data = d.data();
+          return {
+            id: d.id,
+            no: data.no || "",
+            date: data.date || "",
+            type: data.type || "Satış",
+            buyer: data.buyer || {},
+            seller: data.seller || {},
+            items: Array.isArray(data.items) ? data.items : [],
+            subtotal: Number(data.subtotal) || 0,
+            vatTotal: Number(data.vatTotal) || 0,
+            grandTotal: Number(data.grandTotal) || 0,
+            paymentMethod: data.paymentMethod || "",
+            note: data.note || "",
+            createdAt: data.createdAt?.toMillis?.() || 0
+          };
+        });
+        renderInvoiceList();
+        if (!invoiceEditingId && !$("invoiceNo").value.trim()) suggestInvoiceNo();
+      }, (err) => {
+        console.error(err);
+        toast("Faturalar yüklenemedi: " + err.message, true);
+      });
+    }
+
+    function suggestInvoiceNo(force = false) {
+      const field = $("invoiceNo");
+      if (!force && field.value.trim()) return;
+      const year = new Date().getFullYear();
+      let max = 0;
+      issuedInvoices.forEach((inv) => {
+        const m = new RegExp("^" + year + "-(\\d+)$").exec(inv.no || "");
+        if (m) max = Math.max(max, Number(m[1]));
+      });
+      field.value = `${year}-${String(max + 1).padStart(4, "0")}`;
+    }
+
+    function nextInvoiceNo(no) {
+      const m = /^(.*?)(\d+)$/.exec(no || "");
+      if (!m) return "";
+      return m[1] + String(Number(m[2]) + 1).padStart(m[2].length, "0");
+    }
+
+    function getFilteredIssuedInvoices() {
+      const search = ($("issuedInvoicesSearch").value || "").trim().toLowerCase();
+      return issuedInvoices
+        .filter((inv) => !search || ((inv.no || "") + " " + ((inv.buyer && inv.buyer.name) || "")).toLowerCase().includes(search))
+        .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+    }
+
+    function renderInvoiceList() {
+      const list = getFilteredIssuedInvoices();
+      const body = $("issuedInvoicesBody");
+      body.innerHTML = "";
+      $("issuedInvoicesEmpty").style.display = list.length ? "none" : "block";
+      $("issuedInvoicesEmpty").textContent = issuedInvoices.length ? "Aramanıza uygun fatura yok." : "Henüz fatura kesilmedi.";
+
+      let total = 0, vat = 0, monthTotal = 0;
+      const month = todayISO().slice(0, 7);
+      issuedInvoices.forEach((inv) => {
+        total += inv.grandTotal;
+        vat += inv.vatTotal;
+        if (monthKey(inv.date) === month) monthTotal += inv.grandTotal;
+      });
+      const cards = [
+        { label: "Fatura Sayısı", value: fmtQty(issuedInvoices.length), cls: "" },
+        { label: "Toplam Tutar", value: fmt(total), cls: "purple" },
+        { label: "Toplam KDV", value: fmt(vat), cls: "yellow" },
+        { label: "Bu Ay Tutar", value: fmt(monthTotal), cls: "blue" }
+      ];
+      $("issuedInvoicesSummary").innerHTML = cards.map((c) =>
+        `<div class="summary-card ${c.cls}"><span class="label">${escapeHtml(c.label)}</span><span class="value">${c.value}</span></div>`
+      ).join("");
+
+      list.forEach((inv) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(inv.no)}</strong></td>
+          <td>${trDate(inv.date)}</td>
+          <td>${escapeHtml((inv.buyer && inv.buyer.name) || "-")}</td>
+          <td class="amount">${fmt(inv.grandTotal)}</td>
+          <td style="white-space:nowrap;">
+            <button class="ghost stock-use-btn" data-invoice-view="${inv.id}" title="Görüntüle">Görüntüle</button>
+            <button class="ghost" data-invoice-edit="${inv.id}" title="Düzenle" style="padding:6px 9px;">✎</button>
+            <button class="danger" data-invoice-del="${inv.id}" title="Sil" style="padding:6px 9px;">✕</button>
+          </td>
+        `;
+        body.appendChild(tr);
+      });
+    }
+
+    function buildInvoiceHtml(inv) {
+      const seller = inv.seller || {};
+      const buyer = inv.buyer || {};
+      const items = Array.isArray(inv.items) ? inv.items : [];
+      const rows = items.map((it, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${escapeHtml(it.description || "")}</td>
+          <td class="num">${fmtQty(it.qty)}</td>
+          <td>${escapeHtml(it.unit || "")}</td>
+          <td class="num">${invoiceMoney(it.price)}</td>
+          <td class="num">%${Number(it.vatRate) || 0}</td>
+          <td class="num">${invoiceMoney(it.vat)}</td>
+          <td class="num">${invoiceMoney(it.total)}</td>
+        </tr>
+      `).join("");
+      const sellerLine = [
+        seller.taxOffice ? `Vergi Dairesi: ${escapeHtml(seller.taxOffice)}` : "",
+        seller.taxNo ? `VKN / TCKN: ${escapeHtml(seller.taxNo)}` : ""
+      ].filter(Boolean).join(" &nbsp;|&nbsp; ");
+      const sellerContact = [
+        seller.phone ? `Tel: ${escapeHtml(seller.phone)}` : "",
+        seller.email ? `E-posta: ${escapeHtml(seller.email)}` : ""
+      ].filter(Boolean).join(" &nbsp;|&nbsp; ");
+      const buyerLine = [
+        buyer.taxOffice ? `Vergi Dairesi: ${escapeHtml(buyer.taxOffice)}` : "",
+        buyer.taxNo ? `VKN / TCKN: ${escapeHtml(buyer.taxNo)}` : ""
+      ].filter(Boolean).join(" &nbsp;|&nbsp; ");
+      const buyerContact = [
+        buyer.phone ? `Tel: ${escapeHtml(buyer.phone)}` : "",
+        buyer.email ? `E-posta: ${escapeHtml(buyer.email)}` : ""
+      ].filter(Boolean).join(" &nbsp;|&nbsp; ");
+      const paymentHtml = inv.paymentMethod
+        ? `<div class="invoice-notes-box"><strong>Ödeme Şekli:</strong> ${escapeHtml(inv.paymentMethod)}</div>`
+        : "";
+      const noteHtml = inv.note
+        ? `<div class="invoice-notes-box"><strong>Not:</strong> ${escapeHtml(inv.note)}</div>`
+        : "";
+      return `<div class="invoice-sheet">
+        <div class="invoice-top">
+          <div class="invoice-seller">
+            <h1>${escapeHtml(seller.name || "")}</h1>
+            ${seller.address ? `<p>${escapeHtml(seller.address)}</p>` : ""}
+            ${sellerLine ? `<p>${sellerLine}</p>` : ""}
+            ${sellerContact ? `<p>${sellerContact}</p>` : ""}
+          </div>
+          <div class="invoice-meta">
+            <div class="invoice-title">FATURA</div>
+            <div>Fatura No: <strong>${escapeHtml(inv.no || "")}</strong></div>
+            <div>Tarih: <strong>${trDate(inv.date)}</strong></div>
+            <div>Fatura Türü: ${escapeHtml(inv.type || "Satış")}</div>
+          </div>
+        </div>
+        <div class="invoice-buyer">
+          <div class="invoice-buyer-label">SAYIN</div>
+          <div><strong>${escapeHtml((buyer && buyer.name) || "-")}</strong></div>
+          ${buyer.address ? `<div>${escapeHtml(buyer.address)}</div>` : ""}
+          ${buyerLine ? `<div>${buyerLine}</div>` : ""}
+          ${buyerContact ? `<div>${buyerContact}</div>` : ""}
+        </div>
+        <table class="invoice-print-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Mal / Hizmet</th>
+              <th class="num">Miktar</th>
+              <th>Birim</th>
+              <th class="num">Birim Fiyat</th>
+              <th class="num">KDV Oranı</th>
+              <th class="num">KDV Tutarı</th>
+              <th class="num">Toplam</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <div class="invoice-bottom">
+          <div class="invoice-notes">
+            ${paymentHtml}
+            ${noteHtml}
+            <div class="invoice-words">Yalnız: ${escapeHtml(amountInWords(inv.grandTotal || 0))}</div>
+          </div>
+          <div class="invoice-totals-print">
+            <div><span>Mal / Hizmet Toplamı</span><strong>${invoiceMoney(inv.subtotal || 0)}</strong></div>
+            <div><span>KDV Toplamı</span><strong>${invoiceMoney(inv.vatTotal || 0)}</strong></div>
+            <div class="grand"><span>Genel Toplam</span><strong>${invoiceMoney(inv.grandTotal || 0)}</strong></div>
+          </div>
+        </div>
+        <div class="invoice-signatures">
+          <div>Düzenleyen<br/><span>${escapeHtml(seller.name || "")}</span><br/>İmza / Kaşe</div>
+          <div>Teslim Alan<br/><span>${escapeHtml((buyer && buyer.name) || "")}</span><br/>İmza</div>
+        </div>
+      </div>`;
+    }
+
+    function openInvoicePreview(inv) {
+      $("invoicePrintArea").innerHTML = buildInvoiceHtml(inv);
+      $("invoicePreviewModal").classList.remove("hidden");
+      $("invoicePreviewModal").scrollTop = 0;
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeInvoicePreview() {
+      $("invoicePreviewModal").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    function loadInvoiceForEdit(id) {
+      const inv = issuedInvoices.find((x) => x.id === id);
+      if (!inv) return;
+      invoiceEditingId = id;
+      $("invoiceFormTitle").textContent = "Faturayı Düzenle";
+      $("btnInvoiceSave").textContent = "Güncelle ve Önizle";
+      $("invoiceNo").value = inv.no || "";
+      $("invoiceDate").value = inv.date || todayISO();
+      $("invoicePayment").value = inv.paymentMethod || "";
+      $("buyerName").value = (inv.buyer && inv.buyer.name) || "";
+      $("buyerTaxOffice").value = (inv.buyer && inv.buyer.taxOffice) || "";
+      $("buyerTaxNo").value = (inv.buyer && inv.buyer.taxNo) || "";
+      $("buyerAddress").value = (inv.buyer && inv.buyer.address) || "";
+      $("buyerPhone").value = (inv.buyer && inv.buyer.phone) || "";
+      $("buyerEmail").value = (inv.buyer && inv.buyer.email) || "";
+      $("invoiceNote").value = inv.note || "";
+      $("invoiceItemsBody").innerHTML = "";
+      (inv.items.length ? inv.items : [{}]).forEach((it) => addInvoiceItem(it));
+      recalcInvoice();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetInvoiceForm(nextNo = "") {
+      invoiceEditingId = null;
+      $("invoiceFormTitle").textContent = "Yeni Fatura";
+      $("btnInvoiceSave").textContent = "Kaydet ve Önizle";
+      $("invoiceNo").value = nextNo || "";
+      $("invoiceDate").value = todayISO();
+      $("invoicePayment").value = "";
+      $("buyerName").value = "";
+      $("buyerTaxOffice").value = "";
+      $("buyerTaxNo").value = "";
+      $("buyerAddress").value = "";
+      $("buyerPhone").value = "";
+      $("buyerEmail").value = "";
+      $("invoiceNote").value = "";
+      $("invoiceItemsBody").innerHTML = "";
+      addInvoiceItem();
+      recalcInvoice();
+      if (!nextNo) suggestInvoiceNo();
+    }
+
+    async function deleteIssuedInvoice(id) {
+      const inv = issuedInvoices.find((x) => x.id === id);
+      if (!confirm(`Bu faturayı silmek istediğinize emin misiniz?${inv && inv.no ? " (" + inv.no + ")" : ""}`)) return;
+      try {
+        await deleteDoc(doc(db, "issuedInvoices", id));
+        toast("Fatura silindi.");
+      } catch (err) {
+        console.error(err);
+        toast("Silinemedi: " + err.message, true);
+      }
+    }
+
+    function exportIssuedInvoicesCsv() {
+      const list = getFilteredIssuedInvoices();
+      if (!list.length) { toast("İndirilecek fatura yok.", true); return; }
+      const header = ["Fatura No", "Tarih", "Alıcı", "VKN/TCKN", "KDV Hariç", "KDV", "Genel Toplam", "Ödeme Şekli", "Not"];
+      const rows = list.map((inv) => [
+        inv.no, inv.date, (inv.buyer && inv.buyer.name) || "", (inv.buyer && inv.buyer.taxNo) || "",
+        csvNum(inv.subtotal), csvNum(inv.vatTotal), csvNum(inv.grandTotal), inv.paymentMethod || "", inv.note || ""
+      ]);
+      downloadCsv(header, rows, `fatura_${todayISO()}.csv`);
+      toast("Fatura CSV indirildi.");
+    }
+
+    function initInvoiceBuilder() {
+      $("invoiceDate").value = todayISO();
+      addInvoiceItem();
+      recalcInvoice();
+    }
+
+    $("companyForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const data = readCompanyForm();
+      if (!companyComplete(data)) {
+        toast("Firma ünvanı, vergi dairesi, VKN/TCKN ve adres zorunlu.", true);
+        return;
+      }
+      try {
+        await persistCompanyInfo(data);
+        toast("Firma bilgileri kaydedildi ✓");
+      } catch (err) {
+        console.error(err);
+        toast("Kaydedilemedi: " + err.message, true);
+      }
+    });
+
+    $("invoiceForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const company = readCompanyForm();
+      if (!companyComplete(company)) {
+        toast("Fatura için firma bilgilerini (ünvan, vergi dairesi, VKN/TCKN, adres) doldurun.", true);
+        return;
+      }
+      const no = $("invoiceNo").value.trim();
+      const date = $("invoiceDate").value;
+      const buyerName = $("buyerName").value.trim();
+      if (!no || !date || !buyerName) {
+        toast("Fatura no, tarih ve alıcı adı zorunlu.", true);
+        return;
+      }
+      if (issuedInvoices.some((inv) => inv.no === no && inv.id !== invoiceEditingId)) {
+        toast("Bu fatura numarası zaten kullanılıyor.", true);
+        return;
+      }
+      const collected = collectInvoiceItems();
+      if (collected.error) { toast(collected.error, true); return; }
+      const items = collected.items;
+      const subtotal = Math.round(items.reduce((s, it) => s + it.subtotal, 0) * 100) / 100;
+      const vatTotal = Math.round(items.reduce((s, it) => s + it.vat, 0) * 100) / 100;
+      const grandTotal = Math.round(items.reduce((s, it) => s + it.total, 0) * 100) / 100;
+      const buyer = {
+        name: buyerName,
+        taxOffice: $("buyerTaxOffice").value.trim(),
+        taxNo: $("buyerTaxNo").value.trim(),
+        address: $("buyerAddress").value.trim(),
+        phone: $("buyerPhone").value.trim(),
+        email: $("buyerEmail").value.trim()
+      };
+      const payload = {
+        no, date, type: "Satış",
+        paymentMethod: $("invoicePayment").value,
+        note: $("invoiceNote").value.trim(),
+        seller: company,
+        buyer, items, subtotal, vatTotal, grandTotal
+      };
+      try {
+        if (!sameCompany(company, companyInfo)) await persistCompanyInfo(company);
+        if (invoiceEditingId) {
+          await updateDoc(doc(db, "issuedInvoices", invoiceEditingId), { ...payload, updatedAt: serverTimestamp() });
+        } else {
+          await addDoc(collection(db, "issuedInvoices"), { ...payload, createdAt: serverTimestamp() });
+        }
+        toast(invoiceEditingId ? "Fatura güncellendi ✓" : "Fatura kaydedildi ✓");
+        const next = nextInvoiceNo(no);
+        resetInvoiceForm(next);
+        openInvoicePreview(payload);
+      } catch (err) {
+        console.error(err);
+        toast("Fatura kaydedilemedi: " + err.message, true);
+      }
+    });
+
+    $("btnAddInvoiceItem").addEventListener("click", () => { addInvoiceItem(); recalcInvoice(); });
+    $("invoiceItemsBody").addEventListener("input", recalcInvoice);
+    $("invoiceItemsBody").addEventListener("change", recalcInvoice);
+    $("invoiceItemsBody").addEventListener("click", (e) => {
+      const btn = e.target.closest(".invoice-item-remove");
+      if (!btn) return;
+      const tr = btn.closest("tr");
+      const rows = $("invoiceItemsBody").querySelectorAll("tr");
+      if (rows.length <= 1) {
+        tr.querySelector(".inv-desc").value = "";
+        tr.querySelector(".inv-qty").value = "";
+        tr.querySelector(".inv-price").value = "";
+        tr.querySelector(".inv-vat").value = "20";
+        tr.querySelector(".inv-unit").value = "Adet";
+      } else {
+        tr.remove();
+      }
+      recalcInvoice();
+    });
+
+    $("btnInvoiceReset").addEventListener("click", () => {
+      resetInvoiceForm();
+      toast("Form temizlendi.");
+    });
+
+    $("issuedInvoicesSearch").addEventListener("input", renderInvoiceList);
+    $("issuedInvoicesBody").addEventListener("click", (e) => {
+      const view = e.target.closest("[data-invoice-view]");
+      if (view) {
+        const inv = issuedInvoices.find((x) => x.id === view.dataset.invoiceView);
+        if (inv) openInvoicePreview(inv);
+        return;
+      }
+      const edit = e.target.closest("[data-invoice-edit]");
+      if (edit) { loadInvoiceForEdit(edit.dataset.invoiceEdit); return; }
+      const del = e.target.closest("[data-invoice-del]");
+      if (del) { deleteIssuedInvoice(del.dataset.invoiceDel); return; }
+    });
+
+    $("btnInvoicePrint").addEventListener("click", () => window.print());
+    $("btnInvoicePreviewClose").addEventListener("click", closeInvoicePreview);
+    $("invoicePreviewModal").addEventListener("click", (e) => {
+      if (e.target === $("invoicePreviewModal")) closeInvoicePreview();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !$("invoicePreviewModal").classList.contains("hidden")) closeInvoicePreview();
+    });
+
     // ================= FİLTRE =================
     ["filterSearch", "filterType", "filterFrom", "filterTo"].forEach((id) => {
       $(id).addEventListener("input", renderRecords);
@@ -2107,6 +2846,8 @@
       listenRecords();
       listenStock();
       Object.keys(MODULE_DEFS).forEach(listenModule);
+      listenIssuedInvoices();
+      listenCompany();
     });
 
     function downloadCsv(header, rows, filename) {
@@ -2147,6 +2888,7 @@
     $("btnExportCsv").addEventListener("click", () => {
       if (currentView === "stock") { exportStockCsv(); return; }
       if (MODULE_DEFS[currentView]) { exportModuleCsv(currentView); return; }
+      if (currentView === "faturaKes") { exportIssuedInvoicesCsv(); return; }
       const list = getFilteredRecords();
       if (!list.length) { toast("İndirilecek kayıt yok.", true); return; }
       const header = ["Tarih", "Tür", "Kategori", "Not", "Tutar"];
@@ -2165,10 +2907,13 @@
     calcRender();
     renderCalcHistory();
     initModules();
+    initInvoiceBuilder();
     setLoading(true);
     listenRecords();
     listenStock();
     Object.keys(MODULE_DEFS).forEach(listenModule);
+    listenIssuedInvoices();
+    listenCompany();
     showView("summary");
   </script>
 </body>

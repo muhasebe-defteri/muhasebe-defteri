@@ -708,3 +708,133 @@ footer {
   letter-spacing: 1px;
   text-transform: uppercase;
 }
+
+/* ---------- Fatura Kes ---------- */
+.invoice-section-title {
+  margin: 18px 0 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  color: var(--text-dim);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+.invoice-items-table { min-width: 860px; }
+.invoice-items-table th { white-space: nowrap; }
+.invoice-items-table td { padding: 7px 8px; }
+.invoice-items-table input, .invoice-items-table select { padding: 8px 9px; font-size: 0.8rem; }
+.invoice-items-table .inv-desc { min-width: 200px; }
+.invoice-items-table .inv-qty { min-width: 75px; }
+.invoice-items-table .inv-unit { min-width: 95px; }
+.invoice-items-table .inv-price { min-width: 105px; }
+.invoice-items-table .inv-vat { min-width: 80px; }
+.invoice-item-line-total { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.invoice-item-remove { padding: 6px 9px; }
+.invoice-totals {
+  margin-top: 14px;
+  margin-left: auto;
+  width: min(360px, 100%);
+  padding: 12px 14px;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 0.84rem;
+}
+.invoice-totals > div { display: flex; justify-content: space-between; gap: 18px; padding: 4px 0; color: var(--text-dim); }
+.invoice-totals strong { color: var(--text); font-variant-numeric: tabular-nums; }
+.invoice-totals .grand { margin-top: 6px; padding-top: 9px; border-top: 1px solid var(--border); color: var(--text); font-weight: 700; }
+.invoice-totals .grand strong { color: var(--white-soft); font-size: 1rem; }
+.invoice-form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+.invoice-preview-backdrop { align-items: flex-start; overflow-y: auto; padding: 20px 14px; }
+.invoice-preview-modal { width: 100%; max-width: 1000px; max-height: none; padding: 16px; background: var(--bg-3); }
+.invoice-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.invoice-toolbar h3 { margin: 0; font-size: 1rem; color: var(--white-soft); }
+.invoice-toolbar-actions { display: flex; gap: 8px; }
+
+/* ---------- Fatura kagidi ---------- */
+.invoice-sheet {
+  width: 190mm;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 18px 22px;
+  background: #fff;
+  color: #111;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.invoice-sheet h1 { margin: 0 0 4px; font-size: 20px; color: #111; }
+.invoice-sheet p { margin: 1px 0; }
+.invoice-top { display: flex; justify-content: space-between; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid #333; }
+.invoice-seller { flex: 1; min-width: 0; }
+.invoice-meta { min-width: 190px; text-align: right; }
+.invoice-title { margin-bottom: 6px; color: #111; font-size: 26px; font-weight: 800; letter-spacing: 2px; }
+.invoice-meta div { margin: 2px 0; }
+.invoice-buyer { margin: 14px 0; padding: 10px 12px; border: 1px solid #bbb; border-radius: 4px; background: #fafafa; }
+.invoice-buyer-label { margin-bottom: 3px; color: #555; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+.invoice-sheet .invoice-print-table { width: 100%; min-width: 0; margin: 10px 0; border-collapse: collapse; font-size: 11px; }
+.invoice-sheet .invoice-print-table th {
+  padding: 7px 8px;
+  background: #f0f0f0;
+  border: 1px solid #999;
+  color: #111;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+}
+.invoice-sheet .invoice-print-table td { padding: 7px 8px; background: #fff; border: 1px solid #bbb; color: #111; }
+.invoice-sheet .invoice-print-table tbody tr:hover { background: transparent; }
+.invoice-sheet .invoice-print-table .num { text-align: right; white-space: nowrap; }
+.invoice-bottom { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-top: 12px; }
+.invoice-notes { flex: 1; min-width: 0; }
+.invoice-notes-box { min-height: 38px; margin-bottom: 8px; padding: 9px 11px; background: #fafafa; border: 1px solid #bbb; border-radius: 4px; }
+.invoice-words { margin-top: 8px; font-weight: 700; line-height: 1.35; }
+.invoice-totals-print { flex: 0 0 auto; width: 240px; border: 1px solid #999; border-radius: 4px; overflow: hidden; }
+.invoice-totals-print > div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 10px; border-top: 1px solid #ccc; }
+.invoice-totals-print > div:first-child { border-top: none; }
+.invoice-totals-print .grand { background: #f0f0f0; font-size: 13px; font-weight: 800; }
+.invoice-signatures { display: flex; justify-content: space-between; gap: 40px; margin-top: 34px; }
+.invoice-signatures > div { flex: 1; padding-top: 6px; border-top: 1px solid #777; color: #333; font-size: 11px; text-align: center; }
+.invoice-footer-note { margin-top: 22px; padding-top: 8px; border-top: 1px solid #ddd; color: #777; font-size: 9px; text-align: center; }
+
+@media (max-width: 760px) {
+  .invoice-preview-modal { padding: 10px; }
+  .invoice-sheet { padding: 12px; }
+  .invoice-top { flex-direction: column; gap: 8px; }
+  .invoice-meta { text-align: left; }
+  .invoice-bottom { flex-direction: column; }
+  .invoice-totals-print { width: 100%; }
+  .invoice-toolbar { flex-wrap: wrap; }
+}
+
+@media print {
+  html, body { height: auto !important; overflow: visible !important; background: #fff !important; }
+  body > *:not(#invoicePreviewModal) { display: none !important; }
+  #invoicePreviewModal {
+    display: block !important;
+    position: static !important;
+    inset: auto !important;
+    padding: 0 !important;
+    background: #fff !important;
+    overflow: visible !important;
+    backdrop-filter: none !important;
+  }
+  #invoicePreviewModal .invoice-preview-modal {
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  .invoice-toolbar { display: none !important; }
+  .invoice-sheet { width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; font-size: 10pt; }
+  .invoice-sheet .invoice-print-table tr { page-break-inside: avoid; }
+  @page { size: A4; margin: 11mm; }
+}

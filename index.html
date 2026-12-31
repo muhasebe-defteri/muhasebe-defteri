@@ -13,19 +13,45 @@
     <div class="spinner"></div>
   </div>
 
+  <!-- ============ HEADER ============ -->
   <header>
-    <h1>Muhasebe Defteri <span>gelir • gider • değişim • hesap</span></h1>
+    <button class="hamburger" id="hamburger" aria-label="Menü">
+      <span></span><span></span><span></span>
+    </button>
+    <h1>Muhasebe Defteri <span>gelir • gider • değişim</span></h1>
     <div class="header-actions">
-      <button class="ghost" id="btnRefresh">↻</button>
-      <button class="ghost" id="btnExportCsv">⬇ CSV</button>
+      <button class="ghost" id="btnRefresh" title="Yenile">↻</button>
+      <button class="ghost" id="btnExportCsv" title="CSV İndir">⬇ CSV</button>
     </div>
   </header>
 
+  <!-- ============ DRAWER ============ -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-head">
+      <div class="title">Muhasebe Defteri</div>
+      <div class="sub">Gelir • Gider • Değişim</div>
+    </div>
+    <nav class="drawer-nav" id="drawerNav">
+      <button class="drawer-item active" data-view="summary"><span class="ico">📊</span> Özet</button>
+      <button class="drawer-item" data-view="add"><span class="ico">➕</span> Yeni Kayıt</button>
+      <button class="drawer-item" data-view="records"><span class="ico">📋</span> Kayıtlar</button>
+      <button class="drawer-item" data-view="change"><span class="ico">📈</span> Değişim Tablosu</button>
+      <button class="drawer-item" data-view="category"><span class="ico">🏷️</span> Kategori Özeti</button>
+      <button class="drawer-item" data-view="chart"><span class="ico">📉</span> Grafik</button>
+      <button class="drawer-item" data-view="calc"><span class="ico">🧮</span> Hesap Makinesi</button>
+      <button class="drawer-item" data-view="tools"><span class="ico">🛠️</span> Muhasebe Araçları</button>
+    </nav>
+    <div class="drawer-foot">Firebase Firestore ile senkronize</div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
   <main id="app">
 
-    <!-- ============ ÖZET ============ -->
-    <section data-view="summary">
+    <!-- ========== ÖZET ========== -->
+    <div class="view active" data-view="summary">
       <h2>Özet</h2>
+
       <div class="summary-grid">
         <div class="summary-card green">
           <span class="label">Toplam Gelir</span>
@@ -53,201 +79,67 @@
         </div>
       </div>
 
-      <div style="margin-top:16px;">
+      <div class="panel" style="margin-top:16px;">
+        <h3>Aylık Gider Bütçesi</h3>
         <div style="display:flex; justify-content:space-between; font-size:0.76rem; color:var(--text-dim);">
-          <span>Aylık Gider Bütçesi</span>
           <span id="budgetText">—</span>
+          <button class="ghost" id="btnBudget" style="padding:4px 10px; font-size:0.72rem;">Ayarla</button>
         </div>
         <div class="budget-bar"><div id="budgetBar" style="width:0%"></div></div>
       </div>
-    </section>
+    </div>
 
-    <!-- ============ HESAP MAKİNESİ ============ -->
-    <section data-view="calc">
-      <h2>Hesap Makinesi</h2>
-      <div class="calc-wrap">
-        <div class="calc">
-          <div class="calc-display">
-            <div class="expr" id="calcExpr">&nbsp;</div>
-            <div class="result" id="calcResult">0</div>
-          </div>
-          <div class="calc-keys" id="calcKeys">
-            <button class="fn" data-k="C">C</button>
-            <button class="fn" data-k="⌫">⌫</button>
-            <button class="fn" data-k="%">%</button>
-            <button class="op" data-k="÷">÷</button>
-
-            <button data-k="7">7</button>
-            <button data-k="8">8</button>
-            <button data-k="9">9</button>
-            <button class="op" data-k="×">×</button>
-
-            <button data-k="4">4</button>
-            <button data-k="5">5</button>
-            <button data-k="6">6</button>
-            <button class="op" data-k="−">−</button>
-
-            <button data-k="1">1</button>
-            <button data-k="2">2</button>
-            <button data-k="3">3</button>
-            <button class="op" data-k="+">+</button>
-
-            <button data-k="0">0</button>
-            <button data-k=".">.</button>
-            <button data-k="±">±</button>
-            <button class="eq" data-k="=">=</button>
-          </div>
-        </div>
-        <div class="calc-side">
-          <div class="calc-history" id="calcHistory">
-            <h3>Geçmiş</h3>
-            <div id="histList" class="empty" style="padding:10px 0;">Henüz işlem yok.</div>
-          </div>
-          <button class="ghost" id="btnCalcToRecord" style="width:100%;">＋ Sonucu Kayda Ekle</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ ARAÇLAR ============ -->
-    <section data-view="tools">
-      <h2>Muhasebe Araçları</h2>
-      <div class="tool-grid">
-
-        <!-- KDV -->
-        <div class="tool-card">
-          <h3>KDV Hesaplayıcı</h3>
-          <div class="rate-row" id="kdvRates">
-            <button class="rate-btn active" data-rate="20">%20</button>
-            <button class="rate-btn" data-rate="18">%18</button>
-            <button class="rate-btn" data-rate="10">%10</button>
-            <button class="rate-btn" data-rate="8">%8</button>
-            <button class="rate-btn" data-rate="1">%1</button>
-          </div>
+    <!-- ========== YENİ KAYIT ========== -->
+    <div class="view" data-view="add">
+      <h2>Yeni Kayıt Ekle</h2>
+      <div class="panel">
+        <form id="recordForm" class="form-grid">
           <div class="field">
-            <label>Tutar (₺)</label>
-            <input type="number" id="kdvAmount" step="0.01" placeholder="0,00" />
-          </div>
-          <div class="field">
-            <label>İşlem</label>
-            <select id="kdvMode">
-              <option value="excl">KDV Hariç → Dahil</option>
-              <option value="incl">KDV Dahil → Hariç</option>
+            <label for="type">Tür</label>
+            <select id="type" required>
+              <option value="gelir">Gelir</option>
+              <option value="gider">Gider</option>
             </select>
           </div>
-          <div class="tool-result"><span>KDV Tutarı</span><strong id="kdvTax">₺0,00</strong></div>
-          <div class="tool-result"><span>Toplam</span><strong id="kdvTotal">₺0,00</strong></div>
-        </div>
-
-        <!-- Yüzde -->
-        <div class="tool-card">
-          <h3>Yüzde Hesaplayıcı</h3>
           <div class="field">
-            <label>Sayı</label>
-            <input type="number" id="pctBase" step="0.01" placeholder="0" />
+            <label for="date">Tarih</label>
+            <input type="date" id="date" required />
           </div>
           <div class="field">
-            <label>Yüzde (%)</label>
-            <input type="number" id="pctRate" step="0.01" placeholder="0" />
-          </div>
-          <div class="tool-result"><span>Sonuç</span><strong id="pctResult">₺0,00</strong></div>
-          <div class="tool-result"><span>Artış</span><strong id="pctAdd">₺0,00</strong></div>
-        </div>
-
-        <!-- Kâr / Zarar -->
-        <div class="tool-card">
-          <h3>Kâr / Zarar</h3>
-          <div class="field">
-            <label>Satış Fiyatı</label>
-            <input type="number" id="pfSale" step="0.01" placeholder="0" />
-          </div>
-          <div class="field">
-            <label>Maliyet</label>
-            <input type="number" id="pfCost" step="0.01" placeholder="0" />
-          </div>
-          <div class="tool-result"><span>Kâr</span><strong id="pfProfit">₺0,00</strong></div>
-          <div class="tool-result"><span>Marj</span><strong id="pfMargin">0%</strong></div>
-        </div>
-
-        <!-- Taksit / Faiz -->
-        <div class="tool-card">
-          <h3>Kredi / Taksit</h3>
-          <div class="field">
-            <label>Anapara</label>
-            <input type="number" id="loanAmount" step="0.01" placeholder="0" />
+            <label for="category">Kategori</label>
+            <input type="text" id="category" list="categoryList" placeholder="Örn: Kira, Maaş" required />
+            <datalist id="categoryList">
+              <option value="Satış"></option>
+              <option value="Maaş"></option>
+              <option value="Kira"></option>
+              <option value="Fatura"></option>
+              <option value="Vergi"></option>
+              <option value="Market"></option>
+              <option value="Ulaşım"></option>
+              <option value="Borç"></option>
+              <option value="Alacak"></option>
+              <option value="Diğer"></option>
+            </datalist>
           </div>
           <div class="field">
-            <label>Aylık Faiz (%)</label>
-            <input type="number" id="loanRate" step="0.01" placeholder="0" value="1.5" />
+            <label for="amount">Tutar (₺)</label>
+            <input type="number" id="amount" step="0.01" min="0.01" placeholder="0,00" required />
           </div>
-          <div class="field">
-            <label>Taksit Sayısı</label>
-            <input type="number" id="loanMonths" step="1" min="1" placeholder="12" value="12" />
+          <div class="field full">
+            <label for="note">Not</label>
+            <input type="text" id="note" placeholder="Açıklama (opsiyonel)" />
           </div>
-          <div class="tool-result"><span>Aylık Taksit</span><strong id="loanPayment">₺0,00</strong></div>
-          <div class="tool-result"><span>Toplam Faiz</span><strong id="loanInterest">₺0,00</strong></div>
-        </div>
-
+          <div class="field full">
+            <button type="submit" class="primary" style="width:100%;">+ Kaydet</button>
+          </div>
+        </form>
       </div>
-    </section>
+    </div>
 
-    <!-- ============ YENİ KAYIT ============ -->
-    <section data-view="add">
-      <h2>Yeni Kayıt Ekle</h2>
-      <form id="recordForm" class="form-grid">
-        <div class="field">
-          <label for="type">Tür</label>
-          <select id="type" required>
-            <option value="gelir">Gelir</option>
-            <option value="gider">Gider</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="date">Tarih</label>
-          <input type="date" id="date" required />
-        </div>
-        <div class="field">
-          <label for="category">Kategori</label>
-          <input type="text" id="category" list="categoryList" placeholder="Örn: Kira, Maaş" required />
-          <datalist id="categoryList">
-            <option value="Satış"></option>
-            <option value="Maaş"></option>
-            <option value="Kira"></option>
-            <option value="Fatura"></option>
-            <option value="Vergi"></option>
-            <option value="Market"></option>
-            <option value="Ulaşım"></option>
-            <option value="Borç"></option>
-            <option value="Alacak"></option>
-            <option value="Diğer"></option>
-          </datalist>
-        </div>
-        <div class="field">
-          <label for="amount">Tutar (₺)</label>
-          <input type="number" id="amount" step="0.01" min="0.01" placeholder="0,00" required />
-        </div>
-        <div class="field full">
-          <label for="note">Not</label>
-          <input type="text" id="note" placeholder="Açıklama (opsiyonel)" />
-        </div>
-        <div class="field full">
-          <button type="submit" class="primary" style="width:100%;">+ Kaydet</button>
-        </div>
-      </form>
-    </section>
-
-    <!-- ============ KAYITLAR ============ -->
-    <section data-view="records">
+    <!-- ========== KAYITLAR ========== -->
+    <div class="view" data-view="records">
       <h2>Kayıtlar</h2>
-
-      <div class="tabs" id="recordTabs">
-        <button class="tab active" data-tab="all">Tüm Kayıtlar</button>
-        <button class="tab" data-tab="change">Değişim Tablosu</button>
-        <button class="tab" data-tab="category">Kategori Özeti</button>
-        <button class="tab" data-tab="chart">Grafik</button>
-      </div>
-
-      <!-- TÜM KAYITLAR -->
-      <div class="tab-panel active" id="panel-all">
+      <div class="panel">
         <div class="filter-row">
           <div class="field">
             <label>Ara</label>
@@ -288,9 +180,12 @@
         </div>
         <div class="empty" id="recordsEmpty" style="display:none;">Henüz kayıt yok.</div>
       </div>
+    </div>
 
-      <!-- DEĞİŞİM TABLOSU -->
-      <div class="tab-panel" id="panel-change">
+    <!-- ========== DEĞİŞİM TABLOSU ========== -->
+    <div class="view" data-view="change">
+      <h2>Değişim Tablosu</h2>
+      <div class="panel">
         <p style="color:var(--text-dim); font-size:0.8rem; margin-bottom:12px;">
           Aylık gelir / gider ve bir önceki aya göre değişim.
         </p>
@@ -312,9 +207,12 @@
         </div>
         <div class="empty" id="changeEmpty" style="display:none;">Değişim verisi yok.</div>
       </div>
+    </div>
 
-      <!-- KATEGORİ ÖZETİ -->
-      <div class="tab-panel" id="panel-category">
+    <!-- ========== KATEGORİ ÖZETİ ========== -->
+    <div class="view" data-view="category">
+      <h2>Kategori Özeti</h2>
+      <div class="panel">
         <div class="table-wrap">
           <table>
             <thead>
@@ -330,9 +228,12 @@
         </div>
         <div class="empty" id="categoryEmpty" style="display:none;">Kategori verisi yok.</div>
       </div>
+    </div>
 
-      <!-- GRAFİK -->
-      <div class="tab-panel" id="panel-chart">
+    <!-- ========== GRAFİK ========== -->
+    <div class="view" data-view="chart">
+      <h2>Grafik</h2>
+      <div class="panel">
         <div class="chart-wrap">
           <canvas id="chartCanvas" height="220"></canvas>
         </div>
@@ -340,18 +241,137 @@
           Son 6 ayın gelir (yeşil) ve gider (kırmızı) toplamları.
         </p>
       </div>
-    </section>
+    </div>
+
+    <!-- ========== HESAP MAKİNESİ ========== -->
+    <div class="view" data-view="calc">
+      <h2>Hesap Makinesi</h2>
+      <div class="panel">
+        <div class="calc-wrap">
+          <div class="calc">
+            <div class="calc-display">
+              <div class="expr" id="calcExpr">&nbsp;</div>
+              <div class="result" id="calcResult">0</div>
+            </div>
+            <div class="calc-keys" id="calcKeys">
+              <button class="fn" data-k="C">C</button>
+              <button class="fn" data-k="⌫">⌫</button>
+              <button class="fn" data-k="%">%</button>
+              <button class="op" data-k="÷">÷</button>
+
+              <button data-k="7">7</button>
+              <button data-k="8">8</button>
+              <button data-k="9">9</button>
+              <button class="op" data-k="×">×</button>
+
+              <button data-k="4">4</button>
+              <button data-k="5">5</button>
+              <button data-k="6">6</button>
+              <button class="op" data-k="−">−</button>
+
+              <button data-k="1">1</button>
+              <button data-k="2">2</button>
+              <button data-k="3">3</button>
+              <button class="op" data-k="+">+</button>
+
+              <button data-k="0">0</button>
+              <button data-k=".">.</button>
+              <button data-k="±">±</button>
+              <button class="eq" data-k="=">=</button>
+            </div>
+          </div>
+          <div class="calc-side">
+            <div class="calc-history" id="calcHistory">
+              <h3>Geçmiş</h3>
+              <div id="histList" class="empty" style="padding:10px 0;">Henüz işlem yok.</div>
+            </div>
+            <button class="ghost" id="btnCalcToRecord" style="width:100%;">＋ Sonucu Kayda Ekle</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== ARAÇLAR ========== -->
+    <div class="view" data-view="tools">
+      <h2>Muhasebe Araçları</h2>
+      <div class="panel">
+        <div class="tool-grid">
+
+          <div class="tool-card">
+            <h3>KDV Hesaplayıcı</h3>
+            <div class="rate-row" id="kdvRates">
+              <button class="rate-btn active" data-rate="20">%20</button>
+              <button class="rate-btn" data-rate="18">%18</button>
+              <button class="rate-btn" data-rate="10">%10</button>
+              <button class="rate-btn" data-rate="8">%8</button>
+              <button class="rate-btn" data-rate="1">%1</button>
+            </div>
+            <div class="field">
+              <label>Tutar (₺)</label>
+              <input type="number" id="kdvAmount" step="0.01" placeholder="0,00" />
+            </div>
+            <div class="field">
+              <label>İşlem</label>
+              <select id="kdvMode">
+                <option value="excl">KDV Hariç → Dahil</option>
+                <option value="incl">KDV Dahil → Hariç</option>
+              </select>
+            </div>
+            <div class="tool-result"><span>KDV Tutarı</span><strong id="kdvTax">₺0,00</strong></div>
+            <div class="tool-result"><span>Toplam</span><strong id="kdvTotal">₺0,00</strong></div>
+          </div>
+
+          <div class="tool-card">
+            <h3>Yüzde Hesaplayıcı</h3>
+            <div class="field">
+              <label>Sayı</label>
+              <input type="number" id="pctBase" step="0.01" placeholder="0" />
+            </div>
+            <div class="field">
+              <label>Yüzde (%)</label>
+              <input type="number" id="pctRate" step="0.01" placeholder="0" />
+            </div>
+            <div class="tool-result"><span>Sonuç</span><strong id="pctResult">₺0,00</strong></div>
+            <div class="tool-result"><span>Artış</span><strong id="pctAdd">₺0,00</strong></div>
+          </div>
+
+          <div class="tool-card">
+            <h3>Kâr / Zarar</h3>
+            <div class="field">
+              <label>Satış Fiyatı</label>
+              <input type="number" id="pfSale" step="0.01" placeholder="0" />
+            </div>
+            <div class="field">
+              <label>Maliyet</label>
+              <input type="number" id="pfCost" step="0.01" placeholder="0" />
+            </div>
+            <div class="tool-result"><span>Kâr</span><strong id="pfProfit">₺0,00</strong></div>
+            <div class="tool-result"><span>Marj</span><strong id="pfMargin">0%</strong></div>
+          </div>
+
+          <div class="tool-card">
+            <h3>Kredi / Taksit</h3>
+            <div class="field">
+              <label>Anapara</label>
+              <input type="number" id="loanAmount" step="0.01" placeholder="0" />
+            </div>
+            <div class="field">
+              <label>Aylık Faiz (%)</label>
+              <input type="number" id="loanRate" step="0.01" placeholder="0" value="1.5" />
+            </div>
+            <div class="field">
+              <label>Taksit Sayısı</label>
+              <input type="number" id="loanMonths" step="1" min="1" placeholder="12" value="12" />
+            </div>
+            <div class="tool-result"><span>Aylık Taksit</span><strong id="loanPayment">₺0,00</strong></div>
+            <div class="tool-result"><span>Toplam Faiz</span><strong id="loanInterest">₺0,00</strong></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
 
   </main>
-
-  <!-- ============ MOBİL ALT BAR ============ -->
-  <nav class="mobile-nav" id="mobileNav">
-    <button data-view="summary" class="active"><span class="ico">📊</span>Özet</button>
-    <button data-view="calc"><span class="ico">🧮</span>Hesap</button>
-    <button data-view="add"><span class="ico">➕</span>Ekle</button>
-    <button data-view="records"><span class="ico">📋</span>Kayıt</button>
-    <button data-view="tools"><span class="ico">🛠️</span>Araç</button>
-  </nav>
 
   <!-- ============ DÜZENLEME MODAL ============ -->
   <div class="modal-backdrop hidden" id="editModal">
@@ -418,6 +438,7 @@
     let unsubscribe = null;
     let sortKey = "date", sortDir = "desc";
     let editingId = null;
+    let currentView = "summary";
 
     // ================= YARDIMCILAR =================
     const $ = (id) => document.getElementById(id);
@@ -438,7 +459,6 @@
     function setLoading(show) { $("loadingOverlay").classList.toggle("hidden", !show); }
     function todayISO() { return new Date().toISOString().split("T")[0]; }
     function monthKey(d) { return d ? d.slice(0, 7) : ""; }
-
     function monthLabel(key) {
       const [y, m] = key.split("-");
       const names = ["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"];
@@ -453,19 +473,67 @@
       if (diff < 0) return "change-negative";
       return "change-neutral";
     }
-
     function changeText(prev, curr) {
       if (prev === 0 && curr === 0) return "—";
       if (prev === 0) return "yeni";
       const pct = ((curr - prev) / Math.abs(prev)) * 100;
       return (pct > 0 ? "+" : "") + pct.toFixed(1) + "%";
     }
-
     function escapeHtml(s) {
       return String(s ?? "")
         .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
         .replaceAll('"', "&quot;").replaceAll("'", "&#39;");
     }
+
+    // ================= NAVİGASYON (DRAWER) =================
+    const drawer = $("drawer");
+    const drawerBackdrop = $("drawerBackdrop");
+    const hamburger = $("hamburger");
+
+    function openDrawer() {
+      drawer.classList.add("open");
+      drawerBackdrop.classList.add("open");
+      hamburger.classList.add("open");
+    }
+    function closeDrawer() {
+      drawer.classList.remove("open");
+      drawerBackdrop.classList.remove("open");
+      hamburger.classList.remove("open");
+    }
+    hamburger.addEventListener("click", () => {
+      drawer.classList.contains("open") ? closeDrawer() : openDrawer();
+    });
+    drawerBackdrop.addEventListener("click", closeDrawer);
+
+    function showView(view) {
+      currentView = view;
+      document.querySelectorAll(".view").forEach((v) => {
+        v.classList.toggle("active", v.dataset.view === view);
+      });
+      document.querySelectorAll(".drawer-item").forEach((b) => {
+        b.classList.toggle("active", b.dataset.view === view);
+      });
+      closeDrawer();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      // Görünüme özel render
+      if (view === "chart") renderChart();
+      if (view === "records") renderRecords();
+      if (view === "change") renderChange();
+      if (view === "category") renderCategory();
+      if (view === "summary") renderSummary();
+    }
+
+    $("drawerNav").addEventListener("click", (e) => {
+      const b = e.target.closest(".drawer-item");
+      if (!b) return;
+      showView(b.dataset.view);
+    });
+
+    // Escape ile drawer kapat
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeDrawer();
+    });
 
     // ================= FIREBASE DİNLE =================
     function listenRecords() {
@@ -496,17 +564,16 @@
     // ================= RENDER =================
     function renderAll() {
       renderSummary();
-      renderRecords();
-      renderChange();
-      renderCategory();
-      renderChart();
+      if (currentView === "records") renderRecords();
+      if (currentView === "change") renderChange();
+      if (currentView === "category") renderCategory();
+      if (currentView === "chart") renderChart();
     }
 
     function renderSummary() {
       let inc = 0, exp = 0;
       records.forEach((r) => {
-        if (r.type === "gelir") inc += r.amount;
-        else exp += r.amount;
+        if (r.type === "gelir") inc += r.amount; else exp += r.amount;
       });
       $("sumIncome").textContent = fmt(inc);
       $("sumExpense").textContent = fmt(exp);
@@ -514,7 +581,6 @@
       $("sumCount").textContent = records.length;
       $("sumAvg").textContent = records.length ? fmt((inc + exp) / records.length) : fmt(0);
 
-      // Bu ay net
       const mk = todayISO().slice(0, 7);
       let mInc = 0, mExp = 0;
       records.forEach((r) => {
@@ -523,7 +589,6 @@
       });
       $("sumMonthNet").textContent = fmt(mInc - mExp);
 
-      // Bütçe
       const budget = Number(localStorage.getItem("budget") || 0);
       if (budget > 0) {
         const pct = Math.min(100, (mExp / budget) * 100);
@@ -649,7 +714,7 @@
       });
     }
 
-    // ================= GRAFİK (Canvas) =================
+    // ================= GRAFİK =================
     function renderChart() {
       const canvas = $("chartCanvas");
       if (!canvas) return;
@@ -662,10 +727,8 @@
       canvas.height = H * dpr;
       canvas.style.height = H + "px";
       ctx.scale(dpr, dpr);
-
       ctx.clearRect(0, 0, W, H);
 
-      // Son 6 ay
       const now = new Date();
       const months = [];
       for (let i = 5; i >= 0; i--) {
@@ -688,7 +751,6 @@
       const barGroupW = chartW / months.length;
       const barW = Math.min(18, barGroupW / 3);
 
-      // Grid + Y ekseni
       ctx.strokeStyle = "#2a2a2a";
       ctx.fillStyle = "#a0a0a0";
       ctx.font = "10px system-ui, sans-serif";
@@ -704,20 +766,14 @@
         ctx.fillText(formatShort(val), padL - 6, y);
       }
 
-      // Barlar
       months.forEach((m, i) => {
         const gx = padL + barGroupW * i + barGroupW / 2;
         const incH = (m.inc / max) * chartH;
         const expH = (m.exp / max) * chartH;
-
-        // Gelir
         ctx.fillStyle = "#4ade80";
         ctx.fillRect(gx - barW - 2, padT + chartH - incH, barW, incH);
-        // Gider
         ctx.fillStyle = "#f87171";
         ctx.fillRect(gx + 2, padT + chartH - expH, barW, expH);
-
-        // Etiket
         ctx.fillStyle = "#a0a0a0";
         ctx.textAlign = "center";
         ctx.textBaseline = "top";
@@ -732,11 +788,7 @@
     }
 
     // ================= HESAP MAKİNESİ =================
-    const calc = {
-      expr: "",
-      current: "0",
-      history: []
-    };
+    const calc = { expr: "", current: "0", history: [] };
 
     function calcRender() {
       $("calcExpr").textContent = calc.expr || "\u00A0";
@@ -744,30 +796,19 @@
     }
 
     function calcInput(k) {
-      if (k === "C") {
-        calc.expr = "";
-        calc.current = "0";
-        calcRender();
-        return;
-      }
+      if (k === "C") { calc.expr = ""; calc.current = "0"; calcRender(); return; }
       if (k === "⌫") {
-        if (calc.current.length > 1) calc.current = calc.current.slice(0, -1);
-        else calc.current = "0";
-        calcRender();
-        return;
+        calc.current = calc.current.length > 1 ? calc.current.slice(0, -1) : "0";
+        calcRender(); return;
       }
       if (k === "±") {
         calc.current = calc.current.startsWith("-")
-          ? calc.current.slice(1)
-          : "-" + calc.current;
-        calcRender();
-        return;
+          ? calc.current.slice(1) : "-" + calc.current;
+        calcRender(); return;
       }
       if (k === "%") {
-        // Yüzde: mevcut değeri 100'e böl
         calc.current = String(parseFloat(calc.current || "0") / 100);
-        calcRender();
-        return;
+        calcRender(); return;
       }
 
       const ops = ["+", "−", "×", "÷"];
@@ -775,22 +816,15 @@
         if (calc.current === "0" && calc.expr === "" && k !== "−") return;
         calc.expr = calc.expr + calc.current + " " + k + " ";
         calc.current = "0";
-        calcRender();
-        return;
+        calcRender(); return;
       }
 
       if (k === "=") {
-        if (!calc.expr) {
-          // sadece sayı varsa geçmişe ekleme
-          return;
-        }
+        if (!calc.expr) return;
         const fullExpr = calc.expr + calc.current;
         const result = evalExpr(fullExpr);
-        if (result === null) {
-          toast("Geçersiz işlem", true);
-          return;
-        }
-        calc.history.unshift({ expr: fullExpr, result: result });
+        if (result === null) { toast("Geçersiz işlem", true); return; }
+        calc.history.unshift({ expr: fullExpr, result });
         if (calc.history.length > 20) calc.history.pop();
         calc.current = formatCalcNumber(result);
         calc.expr = "";
@@ -799,33 +833,25 @@
         return;
       }
 
-      // Rakam / nokta
       if (k === ".") {
         if (!calc.current.includes(".")) calc.current += ".";
-        calcRender();
-        return;
+        calcRender(); return;
       }
-      // Rakam
-      if (calc.current === "0") calc.current = k;
-      else calc.current += k;
+      calc.current = calc.current === "0" ? k : calc.current + k;
       calcRender();
     }
 
     function evalExpr(expr) {
       try {
         const jsExpr = expr.replaceAll("×", "*").replaceAll("÷", "/").replaceAll("−", "-");
-        // Sadece güvenli karakterler
         if (!/^[0-9+\-*/().\s]+$/.test(jsExpr)) return null;
         const val = Function('"use strict"; return (' + jsExpr + ")")();
         if (typeof val !== "number" || !isFinite(val)) return null;
         return val;
-      } catch {
-        return null;
-      }
+      } catch { return null; }
     }
 
     function formatCalcNumber(n) {
-      // Ondalık kısmı temizle
       const rounded = Math.round(n * 1e10) / 1e10;
       return String(rounded);
     }
@@ -858,28 +884,20 @@
       const item = e.target.closest("[data-hist]");
       if (!item) return;
       const h = calc.history[Number(item.dataset.hist)];
-      if (h) {
-        calc.current = formatCalcNumber(h.result);
-        calcRender();
-      }
+      if (h) { calc.current = formatCalcNumber(h.result); calcRender(); }
     });
 
     $("btnCalcToRecord").addEventListener("click", () => {
       const val = parseFloat(calc.current);
-      if (!val || val <= 0) {
-        toast("Önce geçerli bir sonuç hesaplayın.", true);
-        return;
-      }
-      // Kayıt formuna git ve tutarı doldur
+      if (!val || val <= 0) { toast("Önce geçerli bir sonuç hesaplayın.", true); return; }
       $("amount").value = val.toFixed(2);
       showView("add");
-      $("category").focus();
+      setTimeout(() => $("category").focus(), 100);
       toast("Tutar forma aktarıldı.");
     });
 
-    // Klavye desteği (masaüstü)
     document.addEventListener("keydown", (e) => {
-      if (!isViewActive("calc")) return;
+      if (currentView !== "calc") return;
       const k = e.key;
       if (/^[0-9]$/.test(k)) calcInput(k);
       else if (k === ".") calcInput(".");
@@ -963,12 +981,10 @@
       const category = $("category").value.trim();
       const amount = parseFloat($("amount").value);
       const note = $("note").value.trim();
-
       if (!date || !category || !(amount > 0)) {
         toast("Lütfen tüm alanları doğru doldurun.", true);
         return;
       }
-
       try {
         await addDoc(collection(db, "records"), {
           type, date, category, amount, note, createdAt: serverTimestamp()
@@ -989,12 +1005,8 @@
       if (del) {
         const id = del.dataset.del;
         if (!confirm("Bu kaydı silmek istediğinize emin misiniz?")) return;
-        try {
-          await deleteDoc(doc(db, "records", id));
-          toast("Kayıt silindi.");
-        } catch (err) {
-          toast("Silinemedi: " + err.message, true);
-        }
+        try { await deleteDoc(doc(db, "records", id)); toast("Kayıt silindi."); }
+        catch (err) { toast("Silinemedi: " + err.message, true); }
         return;
       }
       const edit = e.target.closest("[data-edit]");
@@ -1032,9 +1044,7 @@
         $("editModal").classList.add("hidden");
         editingId = null;
         toast("Kayıt güncellendi ✓");
-      } catch (err) {
-        toast("Güncellenemedi: " + err.message, true);
-      }
+      } catch (err) { toast("Güncellenemedi: " + err.message, true); }
     });
 
     // ================= FİLTRE =================
@@ -1053,45 +1063,16 @@
       });
     });
 
-    // ================= SEKMELER =================
-    document.querySelectorAll(".tab").forEach((tab) => {
-      tab.addEventListener("click", () => {
-        document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
-        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
-        tab.classList.add("active");
-        $("panel-" + tab.dataset.tab).classList.add("active");
-        if (tab.dataset.tab === "chart") renderChart();
-      });
-    });
-
-    // ================= GÖRÜNÜM (mobil nav + sekmeler) =================
-    function isViewActive(v) {
-      return $("mobileNav").querySelector(`[data-view="${v}"]`)?.classList.contains("active");
-    }
-
-    function showView(v) {
-      // Tüm bölümleri gizle (mobilde), masaüstünde hepsi görünür
-      const mobile = window.matchMedia("(max-width: 760px)").matches;
-      document.querySelectorAll("main > section").forEach((s) => {
-        if (mobile) s.style.display = s.dataset.view === v ? "" : "none";
-        else s.style.display = "";
-      });
-      document.querySelectorAll("#mobileNav button").forEach((b) => {
-        b.classList.toggle("active", b.dataset.view === v);
-      });
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    $("mobileNav").addEventListener("click", (e) => {
-      const b = e.target.closest("button[data-view]");
-      if (!b) return;
-      showView(b.dataset.view);
-    });
-
-    window.addEventListener("resize", () => {
-      const active = document.querySelector("#mobileNav button.active")?.dataset.view || "summary";
-      showView(active);
-      renderChart();
+    // ================= BÜTÇE AYARLA =================
+    $("btnBudget").addEventListener("click", () => {
+      const cur = Number(localStorage.getItem("budget") || 0);
+      const v = prompt("Aylık gider bütçesi (₺):", cur || 5000);
+      if (v === null) return;
+      const n = parseFloat(v);
+      if (!isFinite(n) || n < 0) { toast("Geçersiz değer.", true); return; }
+      localStorage.setItem("budget", String(n));
+      renderSummary();
+      toast("Bütçe güncellendi.");
     });
 
     // ================= YENİLE / CSV =================
@@ -1127,8 +1108,6 @@
     renderCalcHistory();
     setLoading(true);
     listenRecords();
-
-    // İlk yüklemede mobil görünüm
     showView("summary");
   </script>
 </body>

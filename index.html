@@ -2,7 +2,8 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0a0a" />
   <title>Muhasebe Defteri</title>
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -13,16 +14,17 @@
   </div>
 
   <header>
-    <h1>Muhasebe Defteri <span>gelir • gider • değişim</span></h1>
+    <h1>Muhasebe Defteri <span>gelir • gider • değişim • hesap</span></h1>
     <div class="header-actions">
-      <button class="ghost" id="btnRefresh">↻ Yenile</button>
-      <button class="ghost" id="btnExportCsv">⬇ CSV İndir</button>
+      <button class="ghost" id="btnRefresh">↻</button>
+      <button class="ghost" id="btnExportCsv">⬇ CSV</button>
     </div>
   </header>
 
-  <main>
-    <!-- ÖZET -->
-    <section>
+  <main id="app">
+
+    <!-- ============ ÖZET ============ -->
+    <section data-view="summary">
       <h2>Özet</h2>
       <div class="summary-grid">
         <div class="summary-card green">
@@ -41,11 +43,155 @@
           <span class="label">Kayıt Sayısı</span>
           <span class="value" id="sumCount">0</span>
         </div>
+        <div class="summary-card purple">
+          <span class="label">Bu Ay Net</span>
+          <span class="value" id="sumMonthNet">₺0,00</span>
+        </div>
+        <div class="summary-card">
+          <span class="label">Ort. İşlem</span>
+          <span class="value" id="sumAvg">₺0,00</span>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;">
+        <div style="display:flex; justify-content:space-between; font-size:0.76rem; color:var(--text-dim);">
+          <span>Aylık Gider Bütçesi</span>
+          <span id="budgetText">—</span>
+        </div>
+        <div class="budget-bar"><div id="budgetBar" style="width:0%"></div></div>
       </div>
     </section>
 
-    <!-- YENİ KAYIT -->
-    <section>
+    <!-- ============ HESAP MAKİNESİ ============ -->
+    <section data-view="calc">
+      <h2>Hesap Makinesi</h2>
+      <div class="calc-wrap">
+        <div class="calc">
+          <div class="calc-display">
+            <div class="expr" id="calcExpr">&nbsp;</div>
+            <div class="result" id="calcResult">0</div>
+          </div>
+          <div class="calc-keys" id="calcKeys">
+            <button class="fn" data-k="C">C</button>
+            <button class="fn" data-k="⌫">⌫</button>
+            <button class="fn" data-k="%">%</button>
+            <button class="op" data-k="÷">÷</button>
+
+            <button data-k="7">7</button>
+            <button data-k="8">8</button>
+            <button data-k="9">9</button>
+            <button class="op" data-k="×">×</button>
+
+            <button data-k="4">4</button>
+            <button data-k="5">5</button>
+            <button data-k="6">6</button>
+            <button class="op" data-k="−">−</button>
+
+            <button data-k="1">1</button>
+            <button data-k="2">2</button>
+            <button data-k="3">3</button>
+            <button class="op" data-k="+">+</button>
+
+            <button data-k="0">0</button>
+            <button data-k=".">.</button>
+            <button data-k="±">±</button>
+            <button class="eq" data-k="=">=</button>
+          </div>
+        </div>
+        <div class="calc-side">
+          <div class="calc-history" id="calcHistory">
+            <h3>Geçmiş</h3>
+            <div id="histList" class="empty" style="padding:10px 0;">Henüz işlem yok.</div>
+          </div>
+          <button class="ghost" id="btnCalcToRecord" style="width:100%;">＋ Sonucu Kayda Ekle</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ARAÇLAR ============ -->
+    <section data-view="tools">
+      <h2>Muhasebe Araçları</h2>
+      <div class="tool-grid">
+
+        <!-- KDV -->
+        <div class="tool-card">
+          <h3>KDV Hesaplayıcı</h3>
+          <div class="rate-row" id="kdvRates">
+            <button class="rate-btn active" data-rate="20">%20</button>
+            <button class="rate-btn" data-rate="18">%18</button>
+            <button class="rate-btn" data-rate="10">%10</button>
+            <button class="rate-btn" data-rate="8">%8</button>
+            <button class="rate-btn" data-rate="1">%1</button>
+          </div>
+          <div class="field">
+            <label>Tutar (₺)</label>
+            <input type="number" id="kdvAmount" step="0.01" placeholder="0,00" />
+          </div>
+          <div class="field">
+            <label>İşlem</label>
+            <select id="kdvMode">
+              <option value="excl">KDV Hariç → Dahil</option>
+              <option value="incl">KDV Dahil → Hariç</option>
+            </select>
+          </div>
+          <div class="tool-result"><span>KDV Tutarı</span><strong id="kdvTax">₺0,00</strong></div>
+          <div class="tool-result"><span>Toplam</span><strong id="kdvTotal">₺0,00</strong></div>
+        </div>
+
+        <!-- Yüzde -->
+        <div class="tool-card">
+          <h3>Yüzde Hesaplayıcı</h3>
+          <div class="field">
+            <label>Sayı</label>
+            <input type="number" id="pctBase" step="0.01" placeholder="0" />
+          </div>
+          <div class="field">
+            <label>Yüzde (%)</label>
+            <input type="number" id="pctRate" step="0.01" placeholder="0" />
+          </div>
+          <div class="tool-result"><span>Sonuç</span><strong id="pctResult">₺0,00</strong></div>
+          <div class="tool-result"><span>Artış</span><strong id="pctAdd">₺0,00</strong></div>
+        </div>
+
+        <!-- Kâr / Zarar -->
+        <div class="tool-card">
+          <h3>Kâr / Zarar</h3>
+          <div class="field">
+            <label>Satış Fiyatı</label>
+            <input type="number" id="pfSale" step="0.01" placeholder="0" />
+          </div>
+          <div class="field">
+            <label>Maliyet</label>
+            <input type="number" id="pfCost" step="0.01" placeholder="0" />
+          </div>
+          <div class="tool-result"><span>Kâr</span><strong id="pfProfit">₺0,00</strong></div>
+          <div class="tool-result"><span>Marj</span><strong id="pfMargin">0%</strong></div>
+        </div>
+
+        <!-- Taksit / Faiz -->
+        <div class="tool-card">
+          <h3>Kredi / Taksit</h3>
+          <div class="field">
+            <label>Anapara</label>
+            <input type="number" id="loanAmount" step="0.01" placeholder="0" />
+          </div>
+          <div class="field">
+            <label>Aylık Faiz (%)</label>
+            <input type="number" id="loanRate" step="0.01" placeholder="0" value="1.5" />
+          </div>
+          <div class="field">
+            <label>Taksit Sayısı</label>
+            <input type="number" id="loanMonths" step="1" min="1" placeholder="12" value="12" />
+          </div>
+          <div class="tool-result"><span>Aylık Taksit</span><strong id="loanPayment">₺0,00</strong></div>
+          <div class="tool-result"><span>Toplam Faiz</span><strong id="loanInterest">₺0,00</strong></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============ YENİ KAYIT ============ -->
+    <section data-view="add">
       <h2>Yeni Kayıt Ekle</h2>
       <form id="recordForm" class="form-grid">
         <div class="field">
@@ -61,7 +207,7 @@
         </div>
         <div class="field">
           <label for="category">Kategori</label>
-          <input type="text" id="category" list="categoryList" placeholder="Örn: Kira, Maaş, Satış" required />
+          <input type="text" id="category" list="categoryList" placeholder="Örn: Kira, Maaş" required />
           <datalist id="categoryList">
             <option value="Satış"></option>
             <option value="Maaş"></option>
@@ -70,6 +216,8 @@
             <option value="Vergi"></option>
             <option value="Market"></option>
             <option value="Ulaşım"></option>
+            <option value="Borç"></option>
+            <option value="Alacak"></option>
             <option value="Diğer"></option>
           </datalist>
         </div>
@@ -77,33 +225,33 @@
           <label for="amount">Tutar (₺)</label>
           <input type="number" id="amount" step="0.01" min="0.01" placeholder="0,00" required />
         </div>
-        <div class="field">
+        <div class="field full">
           <label for="note">Not</label>
           <input type="text" id="note" placeholder="Açıklama (opsiyonel)" />
         </div>
-        <div class="field">
-          <label>&nbsp;</label>
-          <button type="submit" class="primary">+ Kaydet</button>
+        <div class="field full">
+          <button type="submit" class="primary" style="width:100%;">+ Kaydet</button>
         </div>
       </form>
     </section>
 
-    <!-- KAYITLAR / DEĞİŞİM -->
-    <section>
+    <!-- ============ KAYITLAR ============ -->
+    <section data-view="records">
       <h2>Kayıtlar</h2>
 
-      <div class="tabs">
+      <div class="tabs" id="recordTabs">
         <button class="tab active" data-tab="all">Tüm Kayıtlar</button>
         <button class="tab" data-tab="change">Değişim Tablosu</button>
         <button class="tab" data-tab="category">Kategori Özeti</button>
+        <button class="tab" data-tab="chart">Grafik</button>
       </div>
 
       <!-- TÜM KAYITLAR -->
       <div class="tab-panel active" id="panel-all">
         <div class="filter-row">
           <div class="field">
-            <label>Ara (kategori / not)</label>
-            <input type="text" id="filterSearch" placeholder="Ara..." />
+            <label>Ara</label>
+            <input type="text" id="filterSearch" placeholder="kategori / not" />
           </div>
           <div class="field">
             <label>Tür</label>
@@ -127,11 +275,11 @@
           <table>
             <thead>
               <tr>
-                <th>Tarih</th>
-                <th>Tür</th>
-                <th>Kategori</th>
+                <th class="sortable" data-sort="date">Tarih</th>
+                <th class="sortable" data-sort="type">Tür</th>
+                <th class="sortable" data-sort="category">Kategori</th>
                 <th>Not</th>
-                <th>Tutar</th>
+                <th class="sortable" data-sort="amount">Tutar</th>
                 <th></th>
               </tr>
             </thead>
@@ -143,7 +291,7 @@
 
       <!-- DEĞİŞİM TABLOSU -->
       <div class="tab-panel" id="panel-change">
-        <p style="color:var(--text-dim); font-size:0.85rem; margin-bottom:14px;">
+        <p style="color:var(--text-dim); font-size:0.8rem; margin-bottom:12px;">
           Aylık gelir / gider ve bir önceki aya göre değişim.
         </p>
         <div class="table-wrap">
@@ -154,9 +302,9 @@
                 <th>Gelir</th>
                 <th>Gider</th>
                 <th>Net</th>
-                <th>Gelir Değişimi</th>
-                <th>Gider Değişimi</th>
-                <th>Net Değişimi</th>
+                <th>Gelir Δ</th>
+                <th>Gider Δ</th>
+                <th>Net Δ</th>
               </tr>
             </thead>
             <tbody id="changeBody"></tbody>
@@ -182,8 +330,64 @@
         </div>
         <div class="empty" id="categoryEmpty" style="display:none;">Kategori verisi yok.</div>
       </div>
+
+      <!-- GRAFİK -->
+      <div class="tab-panel" id="panel-chart">
+        <div class="chart-wrap">
+          <canvas id="chartCanvas" height="220"></canvas>
+        </div>
+        <p style="color:var(--text-dim); font-size:0.78rem; margin-top:10px;">
+          Son 6 ayın gelir (yeşil) ve gider (kırmızı) toplamları.
+        </p>
+      </div>
     </section>
+
   </main>
+
+  <!-- ============ MOBİL ALT BAR ============ -->
+  <nav class="mobile-nav" id="mobileNav">
+    <button data-view="summary" class="active"><span class="ico">📊</span>Özet</button>
+    <button data-view="calc"><span class="ico">🧮</span>Hesap</button>
+    <button data-view="add"><span class="ico">➕</span>Ekle</button>
+    <button data-view="records"><span class="ico">📋</span>Kayıt</button>
+    <button data-view="tools"><span class="ico">🛠️</span>Araç</button>
+  </nav>
+
+  <!-- ============ DÜZENLEME MODAL ============ -->
+  <div class="modal-backdrop hidden" id="editModal">
+    <div class="modal">
+      <h3>Kaydı Düzenle</h3>
+      <form id="editForm" class="form-grid">
+        <div class="field">
+          <label>Tür</label>
+          <select id="editType">
+            <option value="gelir">Gelir</option>
+            <option value="gider">Gider</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Tarih</label>
+          <input type="date" id="editDate" required />
+        </div>
+        <div class="field">
+          <label>Kategori</label>
+          <input type="text" id="editCategory" required />
+        </div>
+        <div class="field">
+          <label>Tutar</label>
+          <input type="number" id="editAmount" step="0.01" min="0.01" required />
+        </div>
+        <div class="field full">
+          <label>Not</label>
+          <input type="text" id="editNote" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="ghost" id="editCancel">İptal</button>
+          <button type="submit" class="primary">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <footer>Muhasebe Defteri • Firebase Firestore ile senkronize</footer>
 
@@ -193,15 +397,8 @@
     // ================= FIREBASE =================
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getFirestore,
-      collection,
-      addDoc,
-      deleteDoc,
-      doc,
-      onSnapshot,
-      serverTimestamp,
-      query,
-      orderBy
+      getFirestore, collection, addDoc, deleteDoc, doc, updateDoc,
+      onSnapshot, serverTimestamp, query, orderBy
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -217,18 +414,16 @@
     const db = getFirestore(app);
 
     // ================= DURUM =================
-    let records = [];          // tüm kayıtlar
+    let records = [];
     let unsubscribe = null;
+    let sortKey = "date", sortDir = "desc";
+    let editingId = null;
 
     // ================= YARDIMCILAR =================
     const $ = (id) => document.getElementById(id);
-
     const tl = new Intl.NumberFormat("tr-TR", {
-      style: "currency",
-      currency: "TRY",
-      minimumFractionDigits: 2
+      style: "currency", currency: "TRY", minimumFractionDigits: 2
     });
-
     const fmt = (n) => tl.format(Number(n) || 0);
 
     function toast(msg, isError = false) {
@@ -237,21 +432,12 @@
       el.classList.toggle("error", isError);
       el.classList.add("show");
       clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove("show"), 2600);
+      el._t = setTimeout(() => el.classList.remove("show"), 2400);
     }
 
-    function setLoading(show) {
-      $("loadingOverlay").classList.toggle("hidden", !show);
-    }
-
-    function todayISO() {
-      return new Date().toISOString().split("T")[0];
-    }
-
-    // Ay anahtarı: "2024-05"
-    function monthKey(dateStr) {
-      return dateStr ? dateStr.slice(0, 7) : "";
-    }
+    function setLoading(show) { $("loadingOverlay").classList.toggle("hidden", !show); }
+    function todayISO() { return new Date().toISOString().split("T")[0]; }
+    function monthKey(d) { return d ? d.slice(0, 7) : ""; }
 
     function monthLabel(key) {
       const [y, m] = key.split("-");
@@ -272,38 +458,39 @@
       if (prev === 0 && curr === 0) return "—";
       if (prev === 0) return "yeni";
       const pct = ((curr - prev) / Math.abs(prev)) * 100;
-      const sign = pct > 0 ? "+" : "";
-      return `${sign}${pct.toFixed(1)}%`;
+      return (pct > 0 ? "+" : "") + pct.toFixed(1) + "%";
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "")
+        .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;").replaceAll("'", "&#39;");
     }
 
     // ================= FIREBASE DİNLE =================
     function listenRecords() {
       if (unsubscribe) unsubscribe();
       const q = query(collection(db, "records"), orderBy("date", "desc"));
-      unsubscribe = onSnapshot(
-        q,
-        (snap) => {
-          records = snap.docs.map((d) => {
-            const data = d.data();
-            return {
-              id: d.id,
-              type: data.type || "gider",
-              date: data.date || "",
-              category: data.category || "Diğer",
-              amount: Number(data.amount) || 0,
-              note: data.note || "",
-              createdAt: data.createdAt?.toMillis?.() || 0
-            };
-          });
-          renderAll();
-          setLoading(false);
-        },
-        (err) => {
-          console.error("Firestore dinleme hatası:", err);
-          toast("Veriler yüklenemedi: " + err.message, true);
-          setLoading(false);
-        }
-      );
+      unsubscribe = onSnapshot(q, (snap) => {
+        records = snap.docs.map((d) => {
+          const data = d.data();
+          return {
+            id: d.id,
+            type: data.type || "gider",
+            date: data.date || "",
+            category: data.category || "Diğer",
+            amount: Number(data.amount) || 0,
+            note: data.note || "",
+            createdAt: data.createdAt?.toMillis?.() || 0
+          };
+        });
+        renderAll();
+        setLoading(false);
+      }, (err) => {
+        console.error(err);
+        toast("Veriler yüklenemedi: " + err.message, true);
+        setLoading(false);
+      });
     }
 
     // ================= RENDER =================
@@ -312,6 +499,7 @@
       renderRecords();
       renderChange();
       renderCategory();
+      renderChart();
     }
 
     function renderSummary() {
@@ -324,6 +512,27 @@
       $("sumExpense").textContent = fmt(exp);
       $("sumNet").textContent = fmt(inc - exp);
       $("sumCount").textContent = records.length;
+      $("sumAvg").textContent = records.length ? fmt((inc + exp) / records.length) : fmt(0);
+
+      // Bu ay net
+      const mk = todayISO().slice(0, 7);
+      let mInc = 0, mExp = 0;
+      records.forEach((r) => {
+        if (monthKey(r.date) !== mk) return;
+        if (r.type === "gelir") mInc += r.amount; else mExp += r.amount;
+      });
+      $("sumMonthNet").textContent = fmt(mInc - mExp);
+
+      // Bütçe
+      const budget = Number(localStorage.getItem("budget") || 0);
+      if (budget > 0) {
+        const pct = Math.min(100, (mExp / budget) * 100);
+        $("budgetBar").style.width = pct + "%";
+        $("budgetText").textContent = `${fmt(mExp)} / ${fmt(budget)} (${pct.toFixed(0)}%)`;
+      } else {
+        $("budgetBar").style.width = "0%";
+        $("budgetText").textContent = "bütçe belirlenmedi";
+      }
     }
 
     function getFilteredRecords() {
@@ -332,7 +541,7 @@
       const from = $("filterFrom").value;
       const to = $("filterTo").value;
 
-      return records.filter((r) => {
+      let list = records.filter((r) => {
         if (type !== "all" && r.type !== type) return false;
         if (from && r.date < from) return false;
         if (to && r.date > to) return false;
@@ -342,6 +551,15 @@
         }
         return true;
       });
+
+      list.sort((a, b) => {
+        let va = a[sortKey], vb = b[sortKey];
+        if (sortKey === "amount") { va = a.amount; vb = b.amount; }
+        if (va < vb) return sortDir === "asc" ? -1 : 1;
+        if (va > vb) return sortDir === "asc" ? 1 : -1;
+        return 0;
+      });
+      return list;
     }
 
     function renderRecords() {
@@ -360,8 +578,9 @@
           <td class="amount ${r.type === "gelir" ? "green" : "red"}">
             ${r.type === "gelir" ? "+" : "-"}${fmt(r.amount)}
           </td>
-          <td>
-            <button class="danger" data-del="${r.id}" title="Sil">Sil</button>
+          <td style="white-space:nowrap;">
+            <button class="ghost" data-edit="${r.id}" title="Düzenle" style="padding:6px 9px;">✎</button>
+            <button class="danger" data-del="${r.id}" title="Sil" style="padding:6px 9px;">✕</button>
           </td>
         `;
         body.appendChild(tr);
@@ -369,17 +588,15 @@
     }
 
     function renderChange() {
-      // Aylık toplamlar
       const map = {};
       records.forEach((r) => {
-        const key = monthKey(r.date);
-        if (!key) return;
-        if (!map[key]) map[key] = { inc: 0, exp: 0 };
-        if (r.type === "gelir") map[key].inc += r.amount;
-        else map[key].exp += r.amount;
+        const k = monthKey(r.date);
+        if (!k) return;
+        if (!map[k]) map[k] = { inc: 0, exp: 0 };
+        if (r.type === "gelir") map[k].inc += r.amount;
+        else map[k].exp += r.amount;
       });
-
-      const keys = Object.keys(map).sort(); // eskiden yeniye
+      const keys = Object.keys(map).sort();
       const body = $("changeBody");
       body.innerHTML = "";
       $("changeEmpty").style.display = keys.length ? "none" : "block";
@@ -388,9 +605,9 @@
       keys.forEach((k) => {
         const cur = map[k];
         const net = cur.inc - cur.exp;
-        const prevInc = prev ? prev.inc : 0;
-        const prevExp = prev ? prev.exp : 0;
-        const prevNet = prev ? prev.inc - prev.exp : 0;
+        const pi = prev ? prev.inc : 0;
+        const pe = prev ? prev.exp : 0;
+        const pn = prev ? prev.inc - prev.exp : 0;
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
@@ -398,9 +615,9 @@
           <td class="amount green">${fmt(cur.inc)}</td>
           <td class="amount red">${fmt(cur.exp)}</td>
           <td class="amount ${net >= 0 ? "green" : "red"}">${fmt(net)}</td>
-          <td class="${changeClass(prevInc, cur.inc)}">${changeText(prevInc, cur.inc)}</td>
-          <td class="${changeClass(prevExp, cur.exp)}">${changeText(prevExp, cur.exp)}</td>
-          <td class="${changeClass(prevNet, net)}">${changeText(prevNet, net)}</td>
+          <td class="${changeClass(pi, cur.inc)}">${changeText(pi, cur.inc)}</td>
+          <td class="${changeClass(pe, cur.exp)}">${changeText(pe, cur.exp)}</td>
+          <td class="${changeClass(pn, net)}">${changeText(pn, net)}</td>
         `;
         body.appendChild(tr);
         prev = cur;
@@ -415,7 +632,6 @@
         map[key].total += r.amount;
         map[key].count += 1;
       });
-
       const list = Object.values(map).sort((a, b) => b.total - a.total);
       const body = $("categoryBody");
       body.innerHTML = "";
@@ -433,16 +649,313 @@
       });
     }
 
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#39;");
+    // ================= GRAFİK (Canvas) =================
+    function renderChart() {
+      const canvas = $("chartCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const W = rect.width || 600;
+      const H = 220;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      canvas.style.height = H + "px";
+      ctx.scale(dpr, dpr);
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Son 6 ay
+      const now = new Date();
+      const months = [];
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+        months.push({ key, label: monthLabel(key), inc: 0, exp: 0 });
+      }
+      const idx = Object.fromEntries(months.map((m, i) => [m.key, i]));
+      records.forEach((r) => {
+        const k = monthKey(r.date);
+        if (!(k in idx)) return;
+        if (r.type === "gelir") months[idx[k]].inc += r.amount;
+        else months[idx[k]].exp += r.amount;
+      });
+
+      const max = Math.max(1, ...months.map((m) => Math.max(m.inc, m.exp)));
+      const padL = 44, padR = 12, padT = 12, padB = 34;
+      const chartW = W - padL - padR;
+      const chartH = H - padT - padB;
+      const barGroupW = chartW / months.length;
+      const barW = Math.min(18, barGroupW / 3);
+
+      // Grid + Y ekseni
+      ctx.strokeStyle = "#2a2a2a";
+      ctx.fillStyle = "#a0a0a0";
+      ctx.font = "10px system-ui, sans-serif";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (chartH / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+        const val = max - (max / 4) * i;
+        ctx.fillText(formatShort(val), padL - 6, y);
+      }
+
+      // Barlar
+      months.forEach((m, i) => {
+        const gx = padL + barGroupW * i + barGroupW / 2;
+        const incH = (m.inc / max) * chartH;
+        const expH = (m.exp / max) * chartH;
+
+        // Gelir
+        ctx.fillStyle = "#4ade80";
+        ctx.fillRect(gx - barW - 2, padT + chartH - incH, barW, incH);
+        // Gider
+        ctx.fillStyle = "#f87171";
+        ctx.fillRect(gx + 2, padT + chartH - expH, barW, expH);
+
+        // Etiket
+        ctx.fillStyle = "#a0a0a0";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText(m.label, gx, H - padB + 8);
+      });
     }
 
-    // ================= EKLE =================
+    function formatShort(n) {
+      if (n >= 1000000) return (n / 1000000).toFixed(1) + "M";
+      if (n >= 1000) return (n / 1000).toFixed(0) + "K";
+      return Math.round(n).toString();
+    }
+
+    // ================= HESAP MAKİNESİ =================
+    const calc = {
+      expr: "",
+      current: "0",
+      history: []
+    };
+
+    function calcRender() {
+      $("calcExpr").textContent = calc.expr || "\u00A0";
+      $("calcResult").textContent = calc.current;
+    }
+
+    function calcInput(k) {
+      if (k === "C") {
+        calc.expr = "";
+        calc.current = "0";
+        calcRender();
+        return;
+      }
+      if (k === "⌫") {
+        if (calc.current.length > 1) calc.current = calc.current.slice(0, -1);
+        else calc.current = "0";
+        calcRender();
+        return;
+      }
+      if (k === "±") {
+        calc.current = calc.current.startsWith("-")
+          ? calc.current.slice(1)
+          : "-" + calc.current;
+        calcRender();
+        return;
+      }
+      if (k === "%") {
+        // Yüzde: mevcut değeri 100'e böl
+        calc.current = String(parseFloat(calc.current || "0") / 100);
+        calcRender();
+        return;
+      }
+
+      const ops = ["+", "−", "×", "÷"];
+      if (ops.includes(k)) {
+        if (calc.current === "0" && calc.expr === "" && k !== "−") return;
+        calc.expr = calc.expr + calc.current + " " + k + " ";
+        calc.current = "0";
+        calcRender();
+        return;
+      }
+
+      if (k === "=") {
+        if (!calc.expr) {
+          // sadece sayı varsa geçmişe ekleme
+          return;
+        }
+        const fullExpr = calc.expr + calc.current;
+        const result = evalExpr(fullExpr);
+        if (result === null) {
+          toast("Geçersiz işlem", true);
+          return;
+        }
+        calc.history.unshift({ expr: fullExpr, result: result });
+        if (calc.history.length > 20) calc.history.pop();
+        calc.current = formatCalcNumber(result);
+        calc.expr = "";
+        renderCalcHistory();
+        calcRender();
+        return;
+      }
+
+      // Rakam / nokta
+      if (k === ".") {
+        if (!calc.current.includes(".")) calc.current += ".";
+        calcRender();
+        return;
+      }
+      // Rakam
+      if (calc.current === "0") calc.current = k;
+      else calc.current += k;
+      calcRender();
+    }
+
+    function evalExpr(expr) {
+      try {
+        const jsExpr = expr.replaceAll("×", "*").replaceAll("÷", "/").replaceAll("−", "-");
+        // Sadece güvenli karakterler
+        if (!/^[0-9+\-*/().\s]+$/.test(jsExpr)) return null;
+        const val = Function('"use strict"; return (' + jsExpr + ")")();
+        if (typeof val !== "number" || !isFinite(val)) return null;
+        return val;
+      } catch {
+        return null;
+      }
+    }
+
+    function formatCalcNumber(n) {
+      // Ondalık kısmı temizle
+      const rounded = Math.round(n * 1e10) / 1e10;
+      return String(rounded);
+    }
+
+    function renderCalcHistory() {
+      const list = $("histList");
+      if (!calc.history.length) {
+        list.className = "empty";
+        list.style.padding = "10px 0";
+        list.textContent = "Henüz işlem yok.";
+        return;
+      }
+      list.className = "";
+      list.style.padding = "";
+      list.innerHTML = calc.history.map((h, i) => `
+        <div class="hist-item" data-hist="${i}">
+          <span class="h-exp">${escapeHtml(h.expr)}</span>
+          <span class="h-res">${formatCalcNumber(h.result)}</span>
+        </div>
+      `).join("");
+    }
+
+    $("calcKeys").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-k]");
+      if (!btn) return;
+      calcInput(btn.dataset.k);
+    });
+
+    $("histList").addEventListener("click", (e) => {
+      const item = e.target.closest("[data-hist]");
+      if (!item) return;
+      const h = calc.history[Number(item.dataset.hist)];
+      if (h) {
+        calc.current = formatCalcNumber(h.result);
+        calcRender();
+      }
+    });
+
+    $("btnCalcToRecord").addEventListener("click", () => {
+      const val = parseFloat(calc.current);
+      if (!val || val <= 0) {
+        toast("Önce geçerli bir sonuç hesaplayın.", true);
+        return;
+      }
+      // Kayıt formuna git ve tutarı doldur
+      $("amount").value = val.toFixed(2);
+      showView("add");
+      $("category").focus();
+      toast("Tutar forma aktarıldı.");
+    });
+
+    // Klavye desteği (masaüstü)
+    document.addEventListener("keydown", (e) => {
+      if (!isViewActive("calc")) return;
+      const k = e.key;
+      if (/^[0-9]$/.test(k)) calcInput(k);
+      else if (k === ".") calcInput(".");
+      else if (k === "+") calcInput("+");
+      else if (k === "-") calcInput("−");
+      else if (k === "*") calcInput("×");
+      else if (k === "/") { e.preventDefault(); calcInput("÷"); }
+      else if (k === "Enter" || k === "=") { e.preventDefault(); calcInput("="); }
+      else if (k === "Backspace") { e.preventDefault(); calcInput("⌫"); }
+      else if (k === "Escape") calcInput("C");
+    });
+
+    // ================= ARAÇLAR =================
+    let kdvRate = 20;
+
+    $("kdvRates").addEventListener("click", (e) => {
+      const b = e.target.closest(".rate-btn");
+      if (!b) return;
+      document.querySelectorAll("#kdvRates .rate-btn").forEach((x) => x.classList.remove("active"));
+      b.classList.add("active");
+      kdvRate = Number(b.dataset.rate);
+      calcKdv();
+    });
+
+    function calcKdv() {
+      const amt = parseFloat($("kdvAmount").value) || 0;
+      const mode = $("kdvMode").value;
+      let tax = 0, total = 0;
+      if (mode === "excl") {
+        tax = amt * kdvRate / 100;
+        total = amt + tax;
+      } else {
+        total = amt;
+        tax = amt - amt / (1 + kdvRate / 100);
+      }
+      $("kdvTax").textContent = fmt(tax);
+      $("kdvTotal").textContent = fmt(total);
+    }
+    ["kdvAmount", "kdvMode"].forEach((id) => $(id).addEventListener("input", calcKdv));
+
+    function calcPct() {
+      const base = parseFloat($("pctBase").value) || 0;
+      const rate = parseFloat($("pctRate").value) || 0;
+      const add = base * rate / 100;
+      $("pctResult").textContent = fmt(base + add);
+      $("pctAdd").textContent = fmt(add);
+    }
+    ["pctBase", "pctRate"].forEach((id) => $(id).addEventListener("input", calcPct));
+
+    function calcPf() {
+      const sale = parseFloat($("pfSale").value) || 0;
+      const cost = parseFloat($("pfCost").value) || 0;
+      const profit = sale - cost;
+      const margin = sale > 0 ? (profit / sale) * 100 : 0;
+      $("pfProfit").textContent = fmt(profit);
+      $("pfProfit").style.color = profit >= 0 ? "var(--green)" : "var(--red)";
+      $("pfMargin").textContent = margin.toFixed(1) + "%";
+    }
+    ["pfSale", "pfCost"].forEach((id) => $(id).addEventListener("input", calcPf));
+
+    function calcLoan() {
+      const P = parseFloat($("loanAmount").value) || 0;
+      const r = (parseFloat($("loanRate").value) || 0) / 100;
+      const n = Math.max(1, parseInt($("loanMonths").value) || 12);
+      let payment = 0;
+      if (P > 0) {
+        if (r === 0) payment = P / n;
+        else payment = P * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
+      }
+      const total = payment * n;
+      $("loanPayment").textContent = fmt(payment);
+      $("loanInterest").textContent = fmt(total - P);
+    }
+    ["loanAmount", "loanRate", "loanMonths"].forEach((id) => $(id).addEventListener("input", calcLoan));
+
+    // ================= KAYIT EKLE =================
     $("recordForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const type = $("type").value;
@@ -458,33 +971,69 @@
 
       try {
         await addDoc(collection(db, "records"), {
-          type,
-          date,
-          category,
-          amount,
-          note,
-          createdAt: serverTimestamp()
+          type, date, category, amount, note, createdAt: serverTimestamp()
         });
         $("recordForm").reset();
         $("date").value = todayISO();
         toast("Kayıt eklendi ✓");
+        showView("records");
       } catch (err) {
         console.error(err);
         toast("Kayıt eklenemedi: " + err.message, true);
       }
     });
 
-    // ================= SİL =================
+    // ================= SİL / DÜZENLE =================
     $("recordsBody").addEventListener("click", async (e) => {
-      const btn = e.target.closest("[data-del]");
-      if (!btn) return;
-      const id = btn.getAttribute("data-del");
-      if (!confirm("Bu kaydı silmek istediğinize emin misiniz?")) return;
+      const del = e.target.closest("[data-del]");
+      if (del) {
+        const id = del.dataset.del;
+        if (!confirm("Bu kaydı silmek istediğinize emin misiniz?")) return;
+        try {
+          await deleteDoc(doc(db, "records", id));
+          toast("Kayıt silindi.");
+        } catch (err) {
+          toast("Silinemedi: " + err.message, true);
+        }
+        return;
+      }
+      const edit = e.target.closest("[data-edit]");
+      if (edit) openEdit(edit.dataset.edit);
+    });
+
+    function openEdit(id) {
+      const r = records.find((x) => x.id === id);
+      if (!r) return;
+      editingId = id;
+      $("editType").value = r.type;
+      $("editDate").value = r.date;
+      $("editCategory").value = r.category;
+      $("editAmount").value = r.amount;
+      $("editNote").value = r.note;
+      $("editModal").classList.remove("hidden");
+    }
+
+    $("editCancel").addEventListener("click", () => {
+      $("editModal").classList.add("hidden");
+      editingId = null;
+    });
+
+    $("editForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!editingId) return;
       try {
-        await deleteDoc(doc(db, "records", id));
-        toast("Kayıt silindi.");
+        await updateDoc(doc(db, "records", editingId), {
+          type: $("editType").value,
+          date: $("editDate").value,
+          category: $("editCategory").value.trim(),
+          amount: parseFloat($("editAmount").value),
+          note: $("editNote").value.trim()
+        });
+        $("editModal").classList.add("hidden");
+        editingId = null;
+        toast("Kayıt güncellendi ✓");
       } catch (err) {
-        toast("Silinemedi: " + err.message, true);
+        toast("Güncellenemedi: " + err.message, true);
       }
     });
 
@@ -494,6 +1043,16 @@
       $(id).addEventListener("change", renderRecords);
     });
 
+    // ================= SIRALAMA =================
+    document.querySelectorAll("th.sortable").forEach((th) => {
+      th.addEventListener("click", () => {
+        const k = th.dataset.sort;
+        if (sortKey === k) sortDir = sortDir === "asc" ? "desc" : "asc";
+        else { sortKey = k; sortDir = "asc"; }
+        renderRecords();
+      });
+    });
+
     // ================= SEKMELER =================
     document.querySelectorAll(".tab").forEach((tab) => {
       tab.addEventListener("click", () => {
@@ -501,34 +1060,57 @@
         document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
         tab.classList.add("active");
         $("panel-" + tab.dataset.tab).classList.add("active");
+        if (tab.dataset.tab === "chart") renderChart();
       });
     });
 
-    // ================= YENİLE =================
+    // ================= GÖRÜNÜM (mobil nav + sekmeler) =================
+    function isViewActive(v) {
+      return $("mobileNav").querySelector(`[data-view="${v}"]`)?.classList.contains("active");
+    }
+
+    function showView(v) {
+      // Tüm bölümleri gizle (mobilde), masaüstünde hepsi görünür
+      const mobile = window.matchMedia("(max-width: 760px)").matches;
+      document.querySelectorAll("main > section").forEach((s) => {
+        if (mobile) s.style.display = s.dataset.view === v ? "" : "none";
+        else s.style.display = "";
+      });
+      document.querySelectorAll("#mobileNav button").forEach((b) => {
+        b.classList.toggle("active", b.dataset.view === v);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    $("mobileNav").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-view]");
+      if (!b) return;
+      showView(b.dataset.view);
+    });
+
+    window.addEventListener("resize", () => {
+      const active = document.querySelector("#mobileNav button.active")?.dataset.view || "summary";
+      showView(active);
+      renderChart();
+    });
+
+    // ================= YENİLE / CSV =================
     $("btnRefresh").addEventListener("click", () => {
       setLoading(true);
       listenRecords();
     });
 
-    // ================= CSV =================
     $("btnExportCsv").addEventListener("click", () => {
       const list = getFilteredRecords();
-      if (!list.length) {
-        toast("İndirilecek kayıt yok.", true);
-        return;
-      }
+      if (!list.length) { toast("İndirilecek kayıt yok.", true); return; }
       const header = ["Tarih", "Tür", "Kategori", "Not", "Tutar"];
       const rows = list.map((r) => [
-        r.date,
-        r.type === "gelir" ? "Gelir" : "Gider",
-        r.category,
-        r.note,
-        r.amount.toFixed(2).replace(".", ",")
+        r.date, r.type === "gelir" ? "Gelir" : "Gider",
+        r.category, r.note, r.amount.toFixed(2).replace(".", ",")
       ]);
       const csv = [header, ...rows]
         .map((row) => row.map((v) => `"${String(v).replaceAll('"', '""')}"`).join(";"))
         .join("\n");
-
       const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -541,8 +1123,13 @@
 
     // ================= BAŞLAT =================
     $("date").value = todayISO();
+    calcRender();
+    renderCalcHistory();
     setLoading(true);
     listenRecords();
+
+    // İlk yüklemede mobil görünüm
+    showView("summary");
   </script>
 </body>
 </html>

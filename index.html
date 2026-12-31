@@ -39,7 +39,7 @@
       <button class="drawer-item" data-view="subcontractors"><span class="ico">👷</span> Taşeron Firmalar</button>
       <button class="drawer-item" data-view="materials"><span class="ico">🧱</span> Alınan İnşaat Malzemeleri</button>
       <button class="drawer-item" data-view="invoices"><span class="ico">🧾</span> Faturalar</button>
-      <button class="drawer-item" data-view="apartments"><span class="ico">🏠</span> Satılan Daireler</button>
+      <button class="drawer-item" data-view="properties"><span class="ico">🏘️</span> Mülkler</button>
       <button class="drawer-item" data-view="stock"><span class="ico">📦</span> Stok</button>
       <div class="drawer-section">Muhasebe</div>
       <button class="drawer-item" data-view="faturaKes"><span class="ico">📄</span> Fatura Kes</button>
@@ -219,6 +219,62 @@
           </table>
         </div>
         <div class="empty" id="invoicesEmpty" style="display:none;">Henüz fatura kaydı yok.</div>
+      </div>
+    </div>
+
+    <!-- ========== MÜLKLER ========== -->
+    <div class="view" data-view="properties">
+      <h2>Mülkler</h2>
+      <p style="color:var(--text-dim); font-size:0.8rem; margin-bottom:12px;">
+        Her proje kendi bölümünde. Haritadaki mülke tıklayarak o mülkün tüm bilgilerini açabilirsin.
+      </p>
+
+      <div class="panel">
+        <div class="estate-head-row">
+          <h3>Projeler</h3>
+          <button type="button" class="primary" id="btnNewEstateProject">+ Yeni Proje</button>
+        </div>
+        <div id="estateProjectsList" class="estate-project-grid"></div>
+        <div id="estateProjectsEmpty" class="empty" style="display:none;">Henüz proje yok. Yeni bir proje ekle.</div>
+      </div>
+
+      <div id="estateProjectDetail" style="display:none;">
+        <div class="panel">
+          <div class="estate-head-row">
+            <div>
+              <h3 id="estateProjectTitle">Proje</h3>
+              <div id="estateProjectMeta" class="estate-project-meta"></div>
+            </div>
+            <div class="estate-head-actions">
+              <button type="button" class="ghost" id="btnEditEstateProject">Proje Düzenle</button>
+              <button type="button" class="danger" id="btnDeleteEstateProject">Proje Sil</button>
+            </div>
+          </div>
+          <div id="estateProjectSummary" class="summary-grid" style="margin-top:16px;"></div>
+        </div>
+
+        <div class="panel">
+          <div class="estate-head-row">
+            <h3>Proje Haritası</h3>
+            <button type="button" class="ghost" id="btnEstateMapEdit">Harita Düzenle</button>
+          </div>
+          <div id="estateMapHint" class="estate-map-hint" style="display:none;">
+            Haritada mülkün üzerine tıkla, sonra hangi mülk olduğunu seç. Bu işaretler tıklanabilir olacak.
+          </div>
+          <div id="estateMapArea"></div>
+        </div>
+
+        <div class="panel">
+          <div class="estate-head-row">
+            <h3>Mülkler</h3>
+            <div class="estate-head-actions">
+              <button type="button" class="ghost" id="btnBulkEstateUnit">Toplu Mülk Ekle</button>
+              <button type="button" class="primary" id="btnNewEstateUnit">+ Mülk Ekle</button>
+            </div>
+          </div>
+          <div id="estateUnitsList" class="estate-unit-grid"></div>
+          <div id="estateUnitsEmpty" class="empty" style="display:none;">Bu projede henüz mülk yok.</div>
+        </div>
       </div>
     </div>
 
@@ -884,6 +940,233 @@
     </div>
   </div>
 
+  <!-- ============ PROJE MODAL ============ -->
+  <div class="modal-backdrop hidden" id="estateProjectModal">
+    <div class="modal estate-project-modal">
+      <h3 id="estateProjectModalTitle">Yeni Proje</h3>
+      <form id="estateProjectForm">
+        <div class="form-grid">
+          <div class="field full">
+            <label for="estateProjectName">Proje Adı</label>
+            <input type="text" id="estateProjectName" required placeholder="Örn: Villa Projesi" />
+          </div>
+          <div class="field">
+            <label for="estateProjectLocation">Konum</label>
+            <input type="text" id="estateProjectLocation" placeholder="Örn: Ankara / Çayyolu" />
+          </div>
+          <div class="field">
+            <label for="estateProjectMapUrl">Harita Görseli URL</label>
+            <input type="text" id="estateProjectMapUrl" placeholder="https://..." />
+          </div>
+          <div class="field full">
+            <label for="estateProjectDescription">Açıklama</label>
+            <input type="text" id="estateProjectDescription" placeholder="Proje hakkında kısa bilgi" />
+          </div>
+          <div class="field full">
+            <label for="estateProjectMapFile">Harita Görseli Yükle</label>
+            <input type="file" id="estateProjectMapFile" accept="image/*" />
+            <div class="estate-upload-hint">Görsel otomatik sıkıştırılır. Yüklenen görsel proje kaydının içinde saklanır.</div>
+          </div>
+          <div class="field full">
+            <div id="estateProjectMapPreviewWrap" class="estate-image-preview hidden">
+              <img id="estateProjectMapPreview" alt="Harita önizleme" />
+              <div><button type="button" class="ghost" id="estateProjectMapRemove">Görseli Kaldır</button></div>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="ghost" id="estateProjectCancel">İptal</button>
+            <button type="submit" class="primary">Kaydet</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ MÜLK MODAL ============ -->
+  <div class="modal-backdrop hidden" id="estateUnitModal">
+    <div class="modal estate-unit-modal">
+      <h3 id="estateUnitModalTitle">Yeni Mülk</h3>
+      <form id="estateUnitForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="estateUnitNo">Mülk No</label>
+            <input type="text" id="estateUnitNo" required placeholder="Örn: 1" />
+          </div>
+          <div class="field">
+            <label for="estateUnitType">Mülk Tipi</label>
+            <select id="estateUnitType">
+              <option value="Villa">Villa</option>
+              <option value="Daire">Daire</option>
+              <option value="Arsa">Arsa</option>
+              <option value="Dükkan">Dükkan</option>
+              <option value="Ofis">Ofis</option>
+              <option value="Diğer">Diğer</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="estateUnitStatus">Durum</label>
+            <select id="estateUnitStatus">
+              <option value="İnşaat Halinde">İnşaat Halinde</option>
+              <option value="Satışta">Satışta</option>
+              <option value="Rezerve">Rezerve</option>
+              <option value="Satıldı">Satıldı</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="estateUnitArea">m²</label>
+            <input type="number" id="estateUnitArea" step="0.01" min="0" placeholder="0" />
+          </div>
+          <div class="field">
+            <label for="estateUnitRooms">Oda</label>
+            <input type="text" id="estateUnitRooms" placeholder="Örn: 4+1" />
+          </div>
+          <div class="field">
+            <label for="estateUnitPrice">Fiyat (₺)</label>
+            <input type="number" id="estateUnitPrice" step="0.01" min="0" placeholder="0,00" />
+          </div>
+          <div class="field full">
+            <label for="estateUnitBuyer">Alıcı</label>
+            <input type="text" id="estateUnitBuyer" placeholder="Alıcı adı / firma" />
+          </div>
+          <div class="field">
+            <label for="estateUnitBuyerPhone">Alıcı Telefonu</label>
+            <input type="text" id="estateUnitBuyerPhone" placeholder="05xx..." />
+          </div>
+          <div class="field">
+            <label for="estateUnitSaleDate">Satış Tarihi</label>
+            <input type="date" id="estateUnitSaleDate" />
+          </div>
+          <div class="field">
+            <label for="estateUnitCollected">Alınan (₺)</label>
+            <input type="number" id="estateUnitCollected" step="0.01" min="0" placeholder="0,00" />
+          </div>
+          <div class="field">
+            <label>Kalan</label>
+            <div class="tool-result"><span>Otomatik</span><strong id="estateUnitRemainingPreview">₺0,00</strong></div>
+          </div>
+          <div class="field full">
+            <label for="estateUnitNote">Not / Detay</label>
+            <input type="text" id="estateUnitNote" placeholder="Mülk hakkında not" />
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="ghost" id="estateUnitCancel">İptal</button>
+            <button type="submit" class="primary">Kaydet</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ TOPLU MÜLK MODAL ============ -->
+  <div class="modal-backdrop hidden" id="estateBulkModal">
+    <div class="modal estate-bulk-modal">
+      <h3>Toplu Mülk Ekle</h3>
+      <form id="estateBulkForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="estateBulkType">Mülk Tipi</label>
+            <select id="estateBulkType">
+              <option value="Villa">Villa</option>
+              <option value="Daire">Daire</option>
+              <option value="Arsa">Arsa</option>
+              <option value="Dükkan">Dükkan</option>
+              <option value="Ofis">Ofis</option>
+              <option value="Diğer">Diğer</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="estateBulkStatus">Durum</label>
+            <select id="estateBulkStatus">
+              <option value="İnşaat Halinde">İnşaat Halinde</option>
+              <option value="Satışta">Satışta</option>
+              <option value="Rezerve">Rezerve</option>
+              <option value="Satıldı">Satıldı</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="estateBulkStart">Başlangıç No</label>
+            <input type="number" id="estateBulkStart" min="1" step="1" value="1" required />
+          </div>
+          <div class="field">
+            <label for="estateBulkCount">Adet</label>
+            <input type="number" id="estateBulkCount" min="1" max="100" step="1" value="10" required />
+          </div>
+          <div class="field">
+            <label for="estateBulkPrice">Varsayılan Fiyat (₺)</label>
+            <input type="number" id="estateBulkPrice" min="0" step="0.01" placeholder="0,00" />
+          </div>
+          <div class="field">
+            <label for="estateBulkArea">Varsayılan m²</label>
+            <input type="number" id="estateBulkArea" min="0" step="0.01" placeholder="0" />
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="ghost" id="estateBulkCancel">İptal</button>
+            <button type="submit" class="primary">Oluştur</button>
+          </div>
+        </div>
+      </form>
+      <p class="estate-upload-hint" style="margin-top:10px;">Örn: Villa, başlangıç 1, adet 10 → Villa 1 ... Villa 10 oluşturur.</p>
+    </div>
+  </div>
+
+  <!-- ============ MÜLK DETAY MODAL ============ -->
+  <div class="modal-backdrop hidden" id="estateUnitDetailModal">
+    <div class="modal estate-detail-modal">
+      <h3 id="estateUnitDetailTitle">Mülk Detayı</h3>
+      <div id="estateUnitDetailBody"></div>
+      <div class="modal-actions" style="flex-wrap:wrap;">
+        <button type="button" class="ghost" id="btnEstateDetailEdit">✎ Düzenle</button>
+        <button type="button" class="ghost" id="btnEstateDetailPay">₺ Tahsilat Ekle</button>
+        <button type="button" class="ghost" id="btnEstateDetailMapRemove">Haritadan Kaldır</button>
+        <button type="button" class="danger" id="btnEstateDetailDelete">Sil</button>
+        <button type="button" class="primary" id="btnEstateDetailClose">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ TAHSİLAT MODAL ============ -->
+  <div class="modal-backdrop hidden" id="estatePayModal">
+    <div class="modal">
+      <h3>Tahsilat Ekle</h3>
+      <p id="estatePayName" class="stock-name" style="margin-bottom:10px;"></p>
+      <div class="tool-result"><span>Satış Fiyatı</span><strong id="estatePayTotal">₺0,00</strong></div>
+      <div class="tool-result"><span>Alınan</span><strong id="estatePayDone">₺0,00</strong></div>
+      <div class="tool-result" style="margin-bottom:14px;"><span>Kalan</span><strong id="estatePayRemaining">₺0,00</strong></div>
+      <form id="estatePayForm">
+        <div class="form-grid">
+          <div class="field full">
+            <label for="estatePayAmount">Tahsil Edilecek Tutar (₺)</label>
+            <input type="number" id="estatePayAmount" step="0.01" min="0.01" required />
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="ghost" id="estatePayCancel">İptal</button>
+            <button type="submit" class="primary">Tahsilat Ekle</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ HARİTA İŞARET MODAL ============ -->
+  <div class="modal-backdrop hidden" id="mapPinModal">
+    <div class="modal">
+      <h3>Haritada Mülk Seç</h3>
+      <p id="mapPinCoords" class="stock-note" style="margin-bottom:10px;"></p>
+      <form id="mapPinForm">
+        <div class="form-grid">
+          <div class="field full">
+            <label for="mapPinProperty">Bu noktadaki mülk</label>
+            <select id="mapPinProperty" required></select>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="ghost" id="mapPinCancel">İptal</button>
+            <button type="submit" class="primary">Konumu Kaydet</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <footer>Muhasebe Defteri • Firebase Firestore ile senkronize</footer>
 
   <div id="toast"></div>
@@ -1007,6 +1290,7 @@
       if (view === "stock") renderStock();
       if (MODULE_DEFS[view]) renderModule(view);
       if (view === "faturaKes") renderInvoiceList();
+      if (view === "properties") renderEstateView();
       if (view === "summary") renderSummary();
     }
 
@@ -1082,6 +1366,7 @@
       if (currentView === "stock") renderStock();
       if (MODULE_DEFS[currentView]) renderModule(currentView);
       if (currentView === "faturaKes") renderInvoiceList();
+      if (currentView === "properties") renderEstateView();
     }
 
     function renderSummary() {
@@ -2812,6 +3097,730 @@
       if (e.key === "Escape" && !$("invoicePreviewModal").classList.contains("hidden")) closeInvoicePreview();
     });
 
+    // ================= MÜLKLER / PROJELER =================
+    let estateProjects = [];
+    let estateUnits = [];
+    let estateActiveProjectId = null;
+    let estateMapEditMode = false;
+    let estatePendingCoords = null;
+    let estateProjectEditingId = null;
+    let estateProjectMapImage = "";
+    let estateUnitEditingId = null;
+    let estateDetailUnitId = null;
+    let estatePayUnitId = null;
+    let unsubscribeEstateProjects = null;
+    let unsubscribeEstateUnits = null;
+
+    const estateStatusClasses = {
+      "İnşaat Halinde": "insaat",
+      "Satışta": "satis",
+      "Rezerve": "rezerve",
+      "Satıldı": "satildi"
+    };
+
+    function estateProjectById(id) {
+      return estateProjects.find((p) => p.id === id);
+    }
+    function estateUnitById(id) {
+      return estateUnits.find((u) => u.id === id);
+    }
+    function estateUnitsOf(projectId) {
+      return estateUnits.filter((u) => u.projectId === projectId);
+    }
+    function estateRemaining(u) {
+      return Math.max(0, (Number(u.price) || 0) - (Number(u.collected) || 0));
+    }
+    function estateUnitTitle(u) {
+      return `${u.type || "Mülk"} ${u.no || ""}`.trim();
+    }
+    function estateBadge(status) {
+      return `<span class="estate-badge ${estateStatusClasses[status] || "satis"}">${escapeHtml(status || "Belirsiz")}</span>`;
+    }
+    function estateSortUnits(list) {
+      return list.slice().sort((a, b) => {
+        const byNo = String(a.no).localeCompare(String(b.no), "tr", { numeric: true });
+        if (byNo !== 0) return byNo;
+        return String(a.type).localeCompare(String(b.type), "tr");
+      });
+    }
+    function estateDetailItem(label, value, full = false) {
+      return `<div class="estate-detail-item${full ? " full" : ""}"><span>${escapeHtml(label)}</span><strong>${value}</strong></div>`;
+    }
+
+    function listenEstateProjects() {
+      if (unsubscribeEstateProjects) unsubscribeEstateProjects();
+      unsubscribeEstateProjects = onSnapshot(collection(db, "projects"), (snap) => {
+        estateProjects = snap.docs.map((d) => {
+          const data = d.data();
+          return {
+            id: d.id,
+            name: data.name || "Proje",
+            location: data.location || "",
+            description: data.description || "",
+            mapImage: data.mapImage || "",
+            createdAt: data.createdAt?.toMillis?.() || 0
+          };
+        }).sort((a, b) => (a.name || "").localeCompare(b.name || "", "tr"));
+        if (!estateActiveProjectId || !estateProjects.some((p) => p.id === estateActiveProjectId)) {
+          estateActiveProjectId = estateProjects.length ? estateProjects[0].id : null;
+          estateMapEditMode = false;
+        }
+        renderEstateView();
+      }, (err) => {
+        console.error(err);
+        toast("Projeler yüklenemedi: " + err.message, true);
+      });
+    }
+
+    function listenEstateUnits() {
+      if (unsubscribeEstateUnits) unsubscribeEstateUnits();
+      unsubscribeEstateUnits = onSnapshot(collection(db, "properties"), (snap) => {
+        estateUnits = snap.docs.map((d) => {
+          const data = d.data();
+          return {
+            id: d.id,
+            projectId: data.projectId || "",
+            no: String(data.no ?? ""),
+            type: data.type || "Villa",
+            status: data.status || "Satışta",
+            area: Number(data.area) || 0,
+            rooms: data.rooms || "",
+            price: Number(data.price) || 0,
+            buyer: data.buyer || "",
+            buyerPhone: data.buyerPhone || "",
+            saleDate: data.saleDate || "",
+            collected: Number(data.collected) || 0,
+            note: data.note || "",
+            mapX: typeof data.mapX === "number" ? data.mapX : null,
+            mapY: typeof data.mapY === "number" ? data.mapY : null,
+            createdAt: data.createdAt?.toMillis?.() || 0
+          };
+        });
+        renderEstateView();
+        if (estateDetailUnitId) renderEstateUnitDetail();
+      }, (err) => {
+        console.error(err);
+        toast("Mülkler yüklenemedi: " + err.message, true);
+      });
+    }
+
+    function renderEstateView() {
+      renderEstateProjectList();
+      const project = estateProjectById(estateActiveProjectId);
+      const detailEl = $("estateProjectDetail");
+      if (!project) {
+        detailEl.style.display = "none";
+        estateMapEditMode = false;
+        if (estateDetailUnitId) closeEstateUnitDetail();
+        return;
+      }
+      detailEl.style.display = "";
+      if (estateDetailUnitId) {
+        const du = estateUnitById(estateDetailUnitId);
+        if (!du || du.projectId !== project.id) closeEstateUnitDetail();
+      }
+      renderEstateProjectDetail(project);
+    }
+
+    function renderEstateProjectList() {
+      const list = $("estateProjectsList");
+      list.innerHTML = "";
+      $("estateProjectsEmpty").style.display = estateProjects.length ? "none" : "block";
+      estateProjects.forEach((p) => {
+        const units = estateUnitsOf(p.id);
+        const sold = units.filter((u) => u.status === "Satıldı").length;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "estate-project-card" + (p.id === estateActiveProjectId ? " active" : "");
+        btn.dataset.estateProject = p.id;
+        btn.innerHTML = `
+          <span class="estate-project-icon">🏘️</span>
+          <span class="estate-project-info">
+            <strong>${escapeHtml(p.name)}</strong>
+            <span>${escapeHtml(p.location || "Konum belirtilmedi")}</span>
+            <span>${fmtQty(units.length)} mülk · ${fmtQty(sold)} satıldı</span>
+          </span>
+        `;
+        list.appendChild(btn);
+      });
+    }
+
+    function renderEstateProjectDetail(project) {
+      $("estateProjectTitle").textContent = project.name;
+      const meta = [project.location, project.description].filter(Boolean).join(" · ");
+      $("estateProjectMeta").textContent = meta || "Konum/açıklama girilmedi";
+      const units = estateSortUnits(estateUnitsOf(project.id));
+      const sold = units.filter((u) => u.status === "Satıldı").length;
+      const mapped = units.filter((u) => u.mapX !== null && u.mapY !== null).length;
+      const totalValue = units.reduce((s, u) => s + u.price, 0);
+      const collected = units.reduce((s, u) => s + u.collected, 0);
+      const remaining = units.reduce((s, u) => s + estateRemaining(u), 0);
+      if (!project.mapImage || !units.length) estateMapEditMode = false;
+      const cards = [
+        { label: "Mülk Sayısı", value: fmtQty(units.length) },
+        { label: "Satılan", value: fmtQty(sold), cls: "green" },
+        { label: "Toplam Değer", value: fmt(totalValue), cls: "purple" },
+        { label: "Tahsil Edilen", value: fmt(collected), cls: "yellow" },
+        { label: "Kalan", value: fmt(remaining), cls: "blue" },
+        { label: "Haritada İşaretli", value: fmtQty(mapped), cls: "purple" }
+      ];
+      $("estateProjectSummary").innerHTML = cards.map((c) =>
+        `<div class="summary-card ${c.cls || ""}"><span class="label">${escapeHtml(c.label)}</span><span class="value">${c.value}</span></div>`
+      ).join("");
+      renderEstateMap(project, units);
+      renderEstateUnits(units);
+      updateEstateMapEditUi(project, units);
+    }
+
+    function renderEstateMap(project, units) {
+      const area = $("estateMapArea");
+      if (!project.mapImage) {
+        area.innerHTML = `<div class="empty">Henüz harita görseli yok. "Proje Düzenle" ile görsel yükleyebilir veya URL ekleyebilirsin.</div>`;
+        return;
+      }
+      const markers = units
+        .filter((u) => u.mapX !== null && u.mapY !== null)
+        .map((u) => `<button type="button" class="map-marker" data-estate-marker="${u.id}" style="left:${Number(u.mapX).toFixed(2)}%;top:${Number(u.mapY).toFixed(2)}%;" title="${escapeHtml(estateUnitTitle(u))} - ${escapeHtml(u.status)}">${escapeHtml(u.no || "?")}</button>`)
+        .join("");
+      area.innerHTML = `<div class="property-map-wrap"><div class="property-map${estateMapEditMode ? " map-editing" : ""}"><img src="${escapeHtml(project.mapImage)}" alt="Proje haritası" draggable="false" />${markers}</div></div>`;
+    }
+
+    function renderEstateUnits(units) {
+      const list = $("estateUnitsList");
+      list.innerHTML = "";
+      $("estateUnitsEmpty").style.display = units.length ? "none" : "block";
+      units.forEach((u) => {
+        const remaining = estateRemaining(u);
+        const pct = u.price > 0 ? Math.min(100, Math.max(0, (u.collected / u.price) * 100)) : 0;
+        const card = document.createElement("div");
+        card.className = "estate-unit-card";
+        card.setAttribute("role", "button");
+        card.tabIndex = 0;
+        card.dataset.estateUnit = u.id;
+        card.innerHTML = `
+          <div class="estate-unit-head">
+            <div><span class="estate-unit-type">${escapeHtml(u.type)}</span><strong>${escapeHtml(u.no)}</strong></div>
+            ${estateBadge(u.status)}
+          </div>
+          <div class="estate-unit-price">${fmt(u.price)}</div>
+          <div class="estate-unit-meta">
+            ${u.area ? `<span>${fmtQty(u.area)} m²</span>` : ""}
+            ${u.rooms ? `<span>${escapeHtml(u.rooms)}</span>` : ""}
+            ${u.mapX !== null && u.mapY !== null ? `<span>📍 Haritada</span>` : ""}
+          </div>
+          <div class="estate-unit-buyer">${u.buyer ? escapeHtml(u.buyer) : `<span class="estate-muted">Alıcı yok</span>`}</div>
+          <div class="estate-progress"><span style="width:${pct.toFixed(1)}%"></span></div>
+          <div class="estate-unit-collect">Alınan ${fmt(u.collected)} · Kalan ${fmt(remaining)}</div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function updateEstateMapEditUi(project, units) {
+      const btn = $("btnEstateMapEdit");
+      const hint = $("estateMapHint");
+      if (!project || !project.mapImage || !units.length) {
+        estateMapEditMode = false;
+        btn.disabled = true;
+        btn.textContent = "Harita Düzenle";
+        hint.style.display = "none";
+        return;
+      }
+      btn.disabled = false;
+      btn.textContent = estateMapEditMode ? "Harita Düzenlemeyi Bitir" : "Harita Düzenle";
+      hint.style.display = estateMapEditMode ? "block" : "none";
+    }
+
+    function selectEstateProject(id) {
+      if (id === estateActiveProjectId) return;
+      estateActiveProjectId = id;
+      estateMapEditMode = false;
+      if (estateDetailUnitId) closeEstateUnitDetail();
+      renderEstateView();
+    }
+
+    function setEstateProjectPreview() {
+      const wrap = $("estateProjectMapPreviewWrap");
+      const img = $("estateProjectMapPreview");
+      if (estateProjectMapImage) {
+        img.src = estateProjectMapImage;
+        wrap.classList.remove("hidden");
+      } else {
+        img.removeAttribute("src");
+        wrap.classList.add("hidden");
+      }
+    }
+
+    function openEstateProjectModal(id = null) {
+      estateProjectEditingId = id;
+      const p = id ? estateProjectById(id) : null;
+      $("estateProjectModalTitle").textContent = p ? "Proje Düzenle" : "Yeni Proje";
+      $("estateProjectName").value = p ? p.name : "";
+      $("estateProjectLocation").value = p ? p.location : "";
+      $("estateProjectDescription").value = p ? p.description : "";
+      $("estateProjectMapUrl").value = p && p.mapImage && !p.mapImage.startsWith("data:") ? p.mapImage : "";
+      $("estateProjectMapFile").value = "";
+      estateProjectMapImage = p ? (p.mapImage || "") : "";
+      setEstateProjectPreview();
+      $("estateProjectModal").classList.remove("hidden");
+    }
+
+    function closeEstateProjectModal() {
+      $("estateProjectModal").classList.add("hidden");
+      estateProjectEditingId = null;
+    }
+
+    function compressEstateImage(file) {
+      return new Promise((resolve, reject) => {
+        if (file.size > 20 * 1024 * 1024) {
+          reject(new Error("Görsel 20 MB sınırından büyük."));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Görsel dosyası okunamadı."));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Görsel açılamadı."));
+          img.onload = () => {
+            let width = img.naturalWidth || img.width;
+            let height = img.naturalHeight || img.height;
+            if (!width || !height) { reject(new Error("Görsel boyutu okunamadı.")); return; }
+            const maxW = 1600;
+            if (width > maxW) {
+              height = Math.round(height * maxW / width);
+              width = maxW;
+            }
+            let quality = 0.85;
+            let dataUrl = "";
+            for (let attempt = 0; attempt < 8; attempt++) {
+              const canvas = document.createElement("canvas");
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext("2d");
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, width, height);
+              ctx.drawImage(img, 0, 0, width, height);
+              dataUrl = canvas.toDataURL("image/jpeg", quality);
+              if (dataUrl.length <= 700000) break;
+              if (quality > 0.45) quality -= 0.1;
+              else {
+                width = Math.round(width * 0.85);
+                height = Math.round(height * 0.85);
+              }
+            }
+            if (dataUrl.length > 900000) reject(new Error("Görsel çok büyük; daha küçük bir görsel deneyin."));
+            else resolve(dataUrl);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function updateEstateUnitRemainingPreview() {
+      const price = Number($("estateUnitPrice").value) || 0;
+      const collected = Number($("estateUnitCollected").value) || 0;
+      $("estateUnitRemainingPreview").textContent = fmt(Math.max(0, price - collected));
+    }
+
+    function openEstateUnitModal(id = null) {
+      if (!estateActiveProjectId) { toast("Önce bir proje seçin.", true); return; }
+      estateUnitEditingId = id;
+      const u = id ? estateUnitById(id) : null;
+      $("estateUnitModalTitle").textContent = u ? "Mülkü Düzenle" : "Yeni Mülk";
+      $("estateUnitNo").value = u ? u.no : "";
+      $("estateUnitType").value = u ? u.type : "Villa";
+      $("estateUnitStatus").value = u ? u.status : "Satışta";
+      $("estateUnitArea").value = u && u.area ? u.area : "";
+      $("estateUnitRooms").value = u ? u.rooms : "";
+      $("estateUnitPrice").value = u && u.price ? u.price : "";
+      $("estateUnitBuyer").value = u ? u.buyer : "";
+      $("estateUnitBuyerPhone").value = u ? u.buyerPhone : "";
+      $("estateUnitSaleDate").value = u ? u.saleDate : "";
+      $("estateUnitCollected").value = u && u.collected ? u.collected : "";
+      $("estateUnitNote").value = u ? u.note : "";
+      updateEstateUnitRemainingPreview();
+      $("estateUnitModal").classList.remove("hidden");
+    }
+
+    function openEstateBulkModal() {
+      if (!estateActiveProjectId) { toast("Önce bir proje seçin.", true); return; }
+      $("estateBulkType").value = "Villa";
+      $("estateBulkStatus").value = "İnşaat Halinde";
+      $("estateBulkStart").value = "1";
+      $("estateBulkCount").value = "10";
+      $("estateBulkPrice").value = "";
+      $("estateBulkArea").value = "";
+      $("estateBulkModal").classList.remove("hidden");
+    }
+
+    function openEstatePayModal(id) {
+      const u = estateUnitById(id);
+      if (!u) return;
+      const remaining = estateRemaining(u);
+      if (remaining <= 0.0001) { toast("Kalan tutar yok.", true); return; }
+      estatePayUnitId = id;
+      $("estatePayName").textContent = estateUnitTitle(u);
+      $("estatePayTotal").textContent = fmt(u.price);
+      $("estatePayDone").textContent = fmt(u.collected);
+      $("estatePayRemaining").textContent = fmt(remaining);
+      $("estatePayAmount").max = String(remaining);
+      $("estatePayAmount").value = "";
+      $("estatePayModal").classList.remove("hidden");
+      setTimeout(() => $("estatePayAmount").focus(), 50);
+    }
+
+    function closeEstatePayModal() {
+      $("estatePayModal").classList.add("hidden");
+      estatePayUnitId = null;
+    }
+
+    function openEstateUnitDetail(id) {
+      const u = estateUnitById(id);
+      if (!u) return;
+      estateDetailUnitId = id;
+      $("estateUnitDetailModal").classList.remove("hidden");
+      renderEstateUnitDetail();
+    }
+
+    function closeEstateUnitDetail() {
+      $("estateUnitDetailModal").classList.add("hidden");
+      estateDetailUnitId = null;
+    }
+
+    function renderEstateUnitDetail() {
+      const modal = $("estateUnitDetailModal");
+      if (!modal || modal.classList.contains("hidden")) return;
+      const u = estateUnitById(estateDetailUnitId);
+      if (!u) { closeEstateUnitDetail(); return; }
+      const project = estateProjectById(u.projectId);
+      const remaining = estateRemaining(u);
+      const pct = u.price > 0 ? Math.min(100, Math.max(0, (u.collected / u.price) * 100)) : 0;
+      const mapped = u.mapX !== null && u.mapY !== null;
+      $("estateUnitDetailTitle").textContent = "Mülk Detayı";
+      $("estateUnitDetailBody").innerHTML = `
+        <div class="estate-detail-head">
+          <div>
+            <h3>${escapeHtml(u.type)} ${escapeHtml(u.no)}</h3>
+            ${estateBadge(u.status)}
+          </div>
+          <div class="estate-detail-price">${fmt(u.price)}</div>
+        </div>
+        <div class="estate-progress" style="margin:0 0 14px;"><span style="width:${pct.toFixed(1)}%"></span></div>
+        <div class="estate-detail-grid">
+          ${estateDetailItem("Proje", escapeHtml(project ? project.name : "-"))}
+          ${estateDetailItem("m²", u.area ? escapeHtml(fmtQty(u.area)) + " m²" : "-")}
+          ${estateDetailItem("Oda", escapeHtml(u.rooms || "-"))}
+          ${estateDetailItem("Alıcı", escapeHtml(u.buyer || "-"))}
+          ${estateDetailItem("Alıcı Telefonu", escapeHtml(u.buyerPhone || "-"))}
+          ${estateDetailItem("Satış Tarihi", u.saleDate ? escapeHtml(trDate(u.saleDate)) : "-")}
+          ${estateDetailItem("Alınan", escapeHtml(fmt(u.collected)))}
+          ${estateDetailItem("Kalan", escapeHtml(fmt(remaining)))}
+          ${estateDetailItem("Harita", mapped ? `İşaretli (%${Number(u.mapX).toFixed(0)}, %${Number(u.mapY).toFixed(0)})` : "İşaretli değil")}
+          ${estateDetailItem("Not / Detay", escapeHtml(u.note || "-"), true)}
+        </div>
+      `;
+      $("btnEstateDetailPay").style.display = remaining > 0.0001 ? "" : "none";
+      $("btnEstateDetailMapRemove").style.display = mapped ? "" : "none";
+    }
+
+    function openMapPinModal(x, y, preselectId = null) {
+      const project = estateProjectById(estateActiveProjectId);
+      if (!project) return;
+      const units = estateSortUnits(estateUnitsOf(project.id));
+      if (!units.length) { toast("Önce mülk ekleyin.", true); return; }
+      estatePendingCoords = { x, y };
+      $("mapPinCoords").textContent = `Konum: %${x.toFixed(1)}, %${y.toFixed(1)}`;
+      const select = $("mapPinProperty");
+      select.innerHTML = units.map((u) => `<option value="${u.id}">${escapeHtml(estateUnitTitle(u))} (${escapeHtml(u.status)})</option>`).join("");
+      if (preselectId && units.some((u) => u.id === preselectId)) select.value = preselectId;
+      $("mapPinModal").classList.remove("hidden");
+    }
+
+    function exportEstateCsv() {
+      const project = estateProjectById(estateActiveProjectId);
+      if (!project) { toast("Önce bir proje seçin.", true); return; }
+      const units = estateSortUnits(estateUnitsOf(project.id));
+      if (!units.length) { toast("Bu projede mülk yok.", true); return; }
+      const header = ["Proje", "Mülk No", "Tip", "Durum", "m²", "Oda", "Fiyat", "Alıcı", "Telefon", "Satış Tarihi", "Alınan", "Kalan", "Harita X", "Harita Y", "Not"];
+      const rows = units.map((u) => [
+        project.name, u.no, u.type, u.status, u.area, u.rooms, csvNum(u.price), u.buyer, u.buyerPhone, u.saleDate,
+        csvNum(u.collected), csvNum(estateRemaining(u)), u.mapX ?? "", u.mapY ?? "", u.note
+      ]);
+      downloadCsv(header, rows, `mulklar_${todayISO()}.csv`);
+      toast("Mülk CSV indirildi.");
+    }
+
+    $("btnNewEstateProject").addEventListener("click", () => openEstateProjectModal(null));
+    $("estateProjectsList").addEventListener("click", (e) => {
+      const card = e.target.closest("[data-estate-project]");
+      if (card) selectEstateProject(card.dataset.estateProject);
+    });
+    $("btnEditEstateProject").addEventListener("click", () => openEstateProjectModal(estateActiveProjectId));
+    $("btnDeleteEstateProject").addEventListener("click", async () => {
+      const project = estateProjectById(estateActiveProjectId);
+      if (!project) return;
+      const units = estateUnitsOf(project.id);
+      if (!confirm(`"${project.name}" projesi ve içindeki ${units.length} mülk silinecek. Emin misiniz?`)) return;
+      try {
+        await Promise.all(units.map((u) => deleteDoc(doc(db, "properties", u.id))));
+        await deleteDoc(doc(db, "projects", project.id));
+        toast("Proje silindi.");
+      } catch (err) {
+        console.error(err);
+        toast("Proje silinemedi: " + err.message, true);
+      }
+    });
+    $("estateProjectCancel").addEventListener("click", closeEstateProjectModal);
+    $("estateProjectMapUrl").addEventListener("input", (e) => {
+      const value = e.target.value.trim();
+      if (value) {
+        estateProjectMapImage = value;
+        setEstateProjectPreview();
+      } else if (estateProjectMapImage && !estateProjectMapImage.startsWith("data:")) {
+        estateProjectMapImage = "";
+        setEstateProjectPreview();
+      }
+    });
+    $("estateProjectMapFile").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        estateProjectMapImage = await compressEstateImage(file);
+        $("estateProjectMapUrl").value = "";
+        setEstateProjectPreview();
+        toast("Görsel hazırlandı ✓");
+      } catch (err) {
+        console.error(err);
+        toast("Görsel yüklenemedi: " + err.message, true);
+      } finally {
+        e.target.value = "";
+      }
+    });
+    $("estateProjectMapRemove").addEventListener("click", () => {
+      estateProjectMapImage = "";
+      $("estateProjectMapUrl").value = "";
+      $("estateProjectMapFile").value = "";
+      setEstateProjectPreview();
+    });
+    $("estateProjectForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = $("estateProjectName").value.trim();
+      if (!name) { toast("Proje adı zorunlu.", true); return; }
+      const payload = {
+        name,
+        location: $("estateProjectLocation").value.trim(),
+        description: $("estateProjectDescription").value.trim(),
+        mapImage: estateProjectMapImage || ""
+      };
+      try {
+        if (estateProjectEditingId) {
+          await updateDoc(doc(db, "projects", estateProjectEditingId), payload);
+          toast("Proje güncellendi ✓");
+        } else {
+          const ref = await addDoc(collection(db, "projects"), { ...payload, createdAt: serverTimestamp() });
+          estateActiveProjectId = ref.id;
+          toast("Proje eklendi ✓");
+        }
+        closeEstateProjectModal();
+      } catch (err) {
+        console.error(err);
+        toast("Proje kaydedilemedi: " + err.message, true);
+      }
+    });
+
+    $("btnEstateMapEdit").addEventListener("click", () => {
+      const project = estateProjectById(estateActiveProjectId);
+      if (!project) return;
+      const units = estateUnitsOf(project.id);
+      if (!project.mapImage || !units.length) return;
+      estateMapEditMode = !estateMapEditMode;
+      renderEstateView();
+    });
+    $("estateMapArea").addEventListener("click", (e) => {
+      const marker = e.target.closest("[data-estate-marker]");
+      const map = e.target.closest(".property-map");
+      if (!map) return;
+      if (estateMapEditMode) {
+        e.preventDefault();
+        const rect = map.getBoundingClientRect();
+        const x = Math.min(100, Math.max(0, ((e.clientX - rect.left) / rect.width) * 100));
+        const y = Math.min(100, Math.max(0, ((e.clientY - rect.top) / rect.height) * 100));
+        openMapPinModal(x, y, marker ? marker.dataset.estateMarker : null);
+      } else if (marker) {
+        openEstateUnitDetail(marker.dataset.estateMarker);
+      }
+    });
+    $("mapPinCancel").addEventListener("click", () => {
+      $("mapPinModal").classList.add("hidden");
+      estatePendingCoords = null;
+    });
+    $("mapPinForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!estatePendingCoords) { $("mapPinModal").classList.add("hidden"); return; }
+      const unitId = $("mapPinProperty").value;
+      if (!unitId) { toast("Bir mülk seçin.", true); return; }
+      try {
+        await updateDoc(doc(db, "properties", unitId), {
+          mapX: Math.round(estatePendingCoords.x * 100) / 100,
+          mapY: Math.round(estatePendingCoords.y * 100) / 100
+        });
+        $("mapPinModal").classList.add("hidden");
+        estatePendingCoords = null;
+        toast("Harita işareti kaydedildi ✓");
+      } catch (err) {
+        console.error(err);
+        toast("İşaret kaydedilemedi: " + err.message, true);
+      }
+    });
+
+    $("btnNewEstateUnit").addEventListener("click", () => openEstateUnitModal(null));
+    $("btnBulkEstateUnit").addEventListener("click", openEstateBulkModal);
+    $("estateUnitCancel").addEventListener("click", () => {
+      $("estateUnitModal").classList.add("hidden");
+      estateUnitEditingId = null;
+    });
+    $("estateUnitPrice").addEventListener("input", updateEstateUnitRemainingPreview);
+    $("estateUnitCollected").addEventListener("input", updateEstateUnitRemainingPreview);
+    $("estateUnitForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!estateActiveProjectId) { toast("Önce bir proje seçin.", true); return; }
+      const no = $("estateUnitNo").value.trim();
+      const type = $("estateUnitType").value;
+      const status = $("estateUnitStatus").value;
+      const area = Number($("estateUnitArea").value) || 0;
+      const rooms = $("estateUnitRooms").value.trim();
+      const price = Number($("estateUnitPrice").value) || 0;
+      const buyer = $("estateUnitBuyer").value.trim();
+      const buyerPhone = $("estateUnitBuyerPhone").value.trim();
+      const saleDate = $("estateUnitSaleDate").value;
+      const collected = Number($("estateUnitCollected").value) || 0;
+      const note = $("estateUnitNote").value.trim();
+      if (!no) { toast("Mülk no zorunlu.", true); return; }
+      if (collected > price) { toast("Alınan tutar fiyattan büyük olamaz.", true); return; }
+      if (status === "Satıldı" && !buyer) { toast("Satıldı durumundaki mülk için alıcı adı girin.", true); return; }
+      const duplicate = estateUnitsOf(estateActiveProjectId).some((u) => u.id !== estateUnitEditingId && u.type === type && String(u.no).toLowerCase() === no.toLowerCase());
+      if (duplicate) { toast("Bu projede aynı tipte ve numarada mülk zaten var.", true); return; }
+      const payload = { projectId: estateActiveProjectId, no, type, status, area, rooms, price, buyer, buyerPhone, saleDate, collected, note };
+      try {
+        if (estateUnitEditingId) {
+          await updateDoc(doc(db, "properties", estateUnitEditingId), payload);
+          toast("Mülk güncellendi ✓");
+        } else {
+          await addDoc(collection(db, "properties"), { ...payload, mapX: null, mapY: null, createdAt: serverTimestamp() });
+          toast("Mülk eklendi ✓");
+        }
+        $("estateUnitModal").classList.add("hidden");
+        estateUnitEditingId = null;
+      } catch (err) {
+        console.error(err);
+        toast("Mülk kaydedilemedi: " + err.message, true);
+      }
+    });
+
+    $("estateBulkCancel").addEventListener("click", () => $("estateBulkModal").classList.add("hidden"));
+    $("estateBulkForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!estateActiveProjectId) return;
+      const type = $("estateBulkType").value;
+      const status = $("estateBulkStatus").value;
+      const start = Number($("estateBulkStart").value);
+      const count = Number($("estateBulkCount").value);
+      const price = Number($("estateBulkPrice").value) || 0;
+      const area = Number($("estateBulkArea").value) || 0;
+      if (!Number.isInteger(start) || start < 1) { toast("Başlangıç no en az 1 olmalı.", true); return; }
+      if (!Number.isInteger(count) || count < 1 || count > 100) { toast("Adet 1 ile 100 arasında olmalı.", true); return; }
+      const existing = estateUnitsOf(estateActiveProjectId);
+      const duplicates = [];
+      for (let i = 0; i < count; i++) {
+        const no = String(start + i);
+        if (existing.some((u) => u.type === type && String(u.no).toLowerCase() === no.toLowerCase())) duplicates.push(no);
+      }
+      if (duplicates.length) { toast("Bu numaralar zaten var: " + duplicates.join(", "), true); return; }
+      try {
+        await Promise.all(Array.from({ length: count }, (_, i) => addDoc(collection(db, "properties"), {
+          projectId: estateActiveProjectId, no: String(start + i), type, status, area, rooms: "", price,
+          buyer: "", buyerPhone: "", saleDate: "", collected: 0, note: "", mapX: null, mapY: null, createdAt: serverTimestamp()
+        })));
+        $("estateBulkModal").classList.add("hidden");
+        toast(`${count} mülk eklendi ✓`);
+      } catch (err) {
+        console.error(err);
+        toast("Toplu ekleme başarısız: " + err.message, true);
+      }
+    });
+
+    $("estateUnitsList").addEventListener("click", (e) => {
+      const card = e.target.closest("[data-estate-unit]");
+      if (card) openEstateUnitDetail(card.dataset.estateUnit);
+    });
+    $("estateUnitsList").addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const card = e.target.closest("[data-estate-unit]");
+      if (!card) return;
+      e.preventDefault();
+      openEstateUnitDetail(card.dataset.estateUnit);
+    });
+
+    $("btnEstateDetailEdit").addEventListener("click", () => {
+      const id = estateDetailUnitId;
+      if (!id) return;
+      closeEstateUnitDetail();
+      openEstateUnitModal(id);
+    });
+    $("btnEstateDetailPay").addEventListener("click", () => {
+      if (estateDetailUnitId) openEstatePayModal(estateDetailUnitId);
+    });
+    $("btnEstateDetailMapRemove").addEventListener("click", async () => {
+      const id = estateDetailUnitId;
+      if (!id) return;
+      try {
+        await updateDoc(doc(db, "properties", id), { mapX: null, mapY: null });
+        toast("Harita işareti kaldırıldı.");
+        renderEstateUnitDetail();
+      } catch (err) {
+        console.error(err);
+        toast("İşaret kaldırılamadı: " + err.message, true);
+      }
+    });
+    $("btnEstateDetailDelete").addEventListener("click", async () => {
+      const u = estateUnitById(estateDetailUnitId);
+      if (!u) return;
+      if (!confirm(`"${estateUnitTitle(u)}" mülkü silinecek. Emin misiniz?`)) return;
+      try {
+        await deleteDoc(doc(db, "properties", u.id));
+        closeEstateUnitDetail();
+        toast("Mülk silindi.");
+      } catch (err) {
+        console.error(err);
+        toast("Mülk silinemedi: " + err.message, true);
+      }
+    });
+    $("btnEstateDetailClose").addEventListener("click", closeEstateUnitDetail);
+
+    $("estatePayCancel").addEventListener("click", closeEstatePayModal);
+    $("estatePayForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const u = estateUnitById(estatePayUnitId);
+      if (!u) { closeEstatePayModal(); return; }
+      const amount = Number($("estatePayAmount").value);
+      const remaining = estateRemaining(u);
+      if (!isFinite(amount) || amount <= 0 || amount > remaining + 0.0001) {
+        toast(`Geçerli bir tutar girin (1 – ${fmt(remaining)}).`, true);
+        return;
+      }
+      try {
+        const newCollected = Math.round((u.collected + amount) * 100) / 100;
+        await updateDoc(doc(db, "properties", u.id), { collected: newCollected });
+        closeEstatePayModal();
+        toast("Tahsilat eklendi ✓");
+        if (estateDetailUnitId === u.id) renderEstateUnitDetail();
+      } catch (err) {
+        console.error(err);
+        toast("Tahsilat eklenemedi: " + err.message, true);
+      }
+    });
+
     // ================= FİLTRE =================
     ["filterSearch", "filterType", "filterFrom", "filterTo"].forEach((id) => {
       $(id).addEventListener("input", renderRecords);
@@ -2848,6 +3857,8 @@
       Object.keys(MODULE_DEFS).forEach(listenModule);
       listenIssuedInvoices();
       listenCompany();
+      listenEstateProjects();
+      listenEstateUnits();
     });
 
     function downloadCsv(header, rows, filename) {
@@ -2889,6 +3900,7 @@
       if (currentView === "stock") { exportStockCsv(); return; }
       if (MODULE_DEFS[currentView]) { exportModuleCsv(currentView); return; }
       if (currentView === "faturaKes") { exportIssuedInvoicesCsv(); return; }
+      if (currentView === "properties") { exportEstateCsv(); return; }
       const list = getFilteredRecords();
       if (!list.length) { toast("İndirilecek kayıt yok.", true); return; }
       const header = ["Tarih", "Tür", "Kategori", "Not", "Tutar"];
@@ -2914,6 +3926,8 @@
     Object.keys(MODULE_DEFS).forEach(listenModule);
     listenIssuedInvoices();
     listenCompany();
+    listenEstateProjects();
+    listenEstateUnits();
     showView("summary");
   </script>
 </body>

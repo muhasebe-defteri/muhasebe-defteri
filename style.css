@@ -838,3 +838,64 @@ footer {
   .invoice-sheet .invoice-print-table tr { page-break-inside: avoid; }
   @page { size: A4; margin: 11mm; }
 }
+
+/* ---------- Mulkler / Projeler ---------- */
+.estate-head-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.estate-head-row h3 { margin: 0; }
+.estate-head-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.estate-project-meta { margin-top: 4px; color: var(--text-dim); font-size: 0.8rem; }
+.estate-project-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.estate-project-card { width: 100%; padding: 14px; display: flex; align-items: flex-start; gap: 12px; text-align: left; background: var(--bg-2); border: 1px solid var(--border); border-radius: 12px; color: var(--text); }
+.estate-project-card:hover { background: #181818; border-color: #3a3a3a; }
+.estate-project-card.active { background: var(--bg-3); border-color: var(--white-soft); }
+.estate-project-icon { width: 38px; height: 38px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; background: var(--bg-3); border: 1px solid var(--border); border-radius: 10px; font-size: 1.2rem; }
+.estate-project-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.estate-project-info strong { color: var(--white-soft); font-size: 0.92rem; }
+.estate-project-info span { color: var(--text-dim); font-size: 0.74rem; line-height: 1.35; }
+.estate-map-hint { margin-bottom: 10px; padding: 8px 10px; background: rgba(96, 165, 250, 0.08); border: 1px solid rgba(96, 165, 250, 0.25); border-radius: 8px; color: var(--blue); font-size: 0.78rem; }
+.property-map-wrap { text-align: center; }
+.property-map { position: relative; display: inline-block; max-width: 100%; line-height: 0; border: 1px solid var(--border); border-radius: 10px; background: #0d0d0d; }
+.property-map img { display: block; max-width: 100%; height: auto; border-radius: 9px; -webkit-user-drag: none; user-select: none; }
+.property-map.map-editing { cursor: crosshair; outline: 2px dashed var(--blue); outline-offset: 2px; }
+.map-marker { position: absolute; z-index: 2; min-width: 26px; height: 26px; padding: 0 6px; display: flex; align-items: center; justify-content: center; transform: translate(-50%, -50%); background: var(--white-soft); color: #0a0a0a; border: 2px solid #0a0a0a; border-radius: 999px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); font-size: 0.7rem; font-weight: 700; line-height: 1; cursor: pointer; }
+.map-marker:hover { background: #fff; }
+.estate-unit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.estate-unit-card { width: 100%; padding: 14px; display: flex; flex-direction: column; gap: 8px; text-align: left; background: var(--bg-2); border: 1px solid var(--border); border-radius: 12px; color: var(--text); cursor: pointer; font-family: inherit; }
+.estate-unit-card:hover { background: #181818; border-color: #3a3a3a; }
+.estate-unit-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.estate-unit-head > div { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.estate-unit-head strong { color: var(--white-soft); font-size: 1rem; }
+.estate-unit-type { color: var(--text-dim); font-size: 0.68rem; letter-spacing: 0.5px; text-transform: uppercase; }
+.estate-unit-price { color: var(--white-soft); font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.estate-unit-meta { display: flex; flex-wrap: wrap; gap: 8px; color: var(--text-dim); font-size: 0.72rem; }
+.estate-unit-buyer { min-height: 1em; color: var(--text); font-size: 0.78rem; }
+.estate-muted { color: var(--text-dim); }
+.estate-progress { height: 6px; overflow: hidden; background: var(--bg-3); border-radius: 999px; }
+.estate-progress > span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--green), var(--yellow), var(--red)); }
+.estate-unit-collect { color: var(--text-dim); font-size: 0.7rem; font-variant-numeric: tabular-nums; }
+.estate-badge { display: inline-block; padding: 2px 9px; border: 1px solid var(--border); border-radius: 999px; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.3px; white-space: nowrap; }
+.estate-badge.satis { background: rgba(96, 165, 250, 0.12); border-color: rgba(96, 165, 250, 0.35); color: var(--blue); }
+.estate-badge.insaat { background: rgba(250, 204, 21, 0.12); border-color: rgba(250, 204, 21, 0.35); color: var(--yellow); }
+.estate-badge.rezerve { background: rgba(167, 139, 250, 0.12); border-color: rgba(167, 139, 250, 0.35); color: var(--purple); }
+.estate-badge.satildi { background: rgba(74, 222, 128, 0.12); border-color: rgba(74, 222, 128, 0.35); color: var(--green); }
+.estate-detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.estate-detail-head h3 { margin: 0 0 6px; font-size: 1.05rem; color: var(--white-soft); }
+.estate-detail-price { color: var(--white-soft); font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.estate-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; }
+.estate-detail-item { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.estate-detail-item.full { grid-column: 1 / -1; }
+.estate-detail-item span { color: var(--text-dim); font-size: 0.66rem; letter-spacing: 0.5px; text-transform: uppercase; }
+.estate-detail-item strong { color: var(--text); font-size: 0.86rem; font-weight: 600; word-break: break-word; }
+.estate-upload-hint { margin-top: 6px; color: var(--text-dim); font-size: 0.72rem; line-height: 1.4; }
+.estate-image-preview { margin-top: 8px; padding: 8px; text-align: center; background: #0d0d0d; border: 1px solid var(--border); border-radius: 10px; }
+.estate-image-preview.hidden { display: none; }
+.estate-image-preview img { max-width: 100%; max-height: 280px; border-radius: 6px; }
+.estate-image-preview > div { margin-top: 8px; }
+.estate-project-modal { width: 100%; max-width: 620px; }
+.estate-unit-modal { width: 100%; max-width: 580px; }
+.estate-bulk-modal { width: 100%; max-width: 540px; }
+.estate-detail-modal { width: 100%; max-width: 640px; }
+@media (max-width: 760px) {
+  .estate-detail-grid { grid-template-columns: 1fr; }
+  .estate-project-grid, .estate-unit-grid { grid-template-columns: 1fr; }
+}

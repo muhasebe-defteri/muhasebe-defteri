@@ -650,7 +650,7 @@ canvas { display: block; width: 100%; }
 }
 .modal h3 { margin-bottom: 14px; font-size: 1rem; color: var(--white-soft); }
 .modal .form-grid { grid-template-columns: 1fr 1fr; }
-.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; grid-column: 1 / -1; }
 
 /* ---------- Footer ---------- */
 footer {
@@ -685,4 +685,26 @@ footer {
 
 @media (max-width: 420px) {
   .form-grid { grid-template-columns: 1fr; }
+}
+
+/* ---------- Stok ---------- */
+.stock-name { font-weight: 600; color: var(--white-soft); }
+.stock-note { font-size: 0.7rem; color: var(--text-dim); margin-top: 2px; }
+.stock-qty { font-variant-numeric: tabular-nums; font-weight: 600; }
+.stock-used { color: var(--yellow); }
+.stock-remaining { color: var(--green); }
+.stock-zero { color: var(--red); }
+.stock-use-btn { padding: 6px 10px; font-size: 0.76rem; }
+.modal .tool-result { margin-bottom: 8px; }
+
+/* ---------- Drawer bölüm başlığı ---------- */
+.drawer-section {
+  margin: 10px 8px 2px;
+  padding: 12px 6px 4px;
+  border-top: 1px solid var(--border);
+  color: var(--text-dim);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
 }

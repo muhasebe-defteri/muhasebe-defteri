@@ -35,6 +35,13 @@
     <nav class="drawer-nav" id="drawerNav">
       <button class="drawer-item active" data-view="summary"><span class="ico">📊</span> Özet</button>
       <button class="drawer-item" data-view="add"><span class="ico">➕</span> Yeni Kayıt</button>
+      <div class="drawer-section">İnşaat</div>
+      <button class="drawer-item" data-view="subcontractors"><span class="ico">👷</span> Taşeron Firmalar</button>
+      <button class="drawer-item" data-view="materials"><span class="ico">🧱</span> Alınan İnşaat Malzemeleri</button>
+      <button class="drawer-item" data-view="invoices"><span class="ico">🧾</span> Faturalar</button>
+      <button class="drawer-item" data-view="apartments"><span class="ico">🏠</span> Satılan Daireler</button>
+      <button class="drawer-item" data-view="stock"><span class="ico">📦</span> Stok</button>
+      <div class="drawer-section">Muhasebe</div>
       <button class="drawer-item" data-view="records"><span class="ico">📋</span> Kayıtlar</button>
       <button class="drawer-item" data-view="change"><span class="ico">📈</span> Değişim Tablosu</button>
       <button class="drawer-item" data-view="category"><span class="ico">🏷️</span> Kategori Özeti</button>
@@ -133,6 +140,203 @@
             <button type="submit" class="primary" style="width:100%;">+ Kaydet</button>
           </div>
         </form>
+      </div>
+    </div>
+
+    <!-- ========== TAŞERON FİRMALAR ========== -->
+    <div class="view" data-view="subcontractors">
+      <h2>Taşeron Firmalar</h2>
+      <div class="summary-grid" id="subcontractorsSummary" style="margin-bottom:16px;"></div>
+      <div class="panel">
+        <h3>Yeni Taşeron Ekle</h3>
+        <form id="subcontractorsForm" class="form-grid"></form>
+      </div>
+      <div class="panel">
+        <h3>Taşeron Listesi</h3>
+        <div class="filter-row">
+          <div class="field">
+            <label>Firma Ara</label>
+            <input type="text" id="subcontractorsSearch" placeholder="firma / iş / not" />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead id="subcontractorsHead"></thead>
+            <tbody id="subcontractorsBody"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="subcontractorsEmpty" style="display:none;">Henüz taşeron kaydı yok.</div>
+      </div>
+    </div>
+
+    <!-- ========== ALINAN İNŞAAT MALZEMELERİ ========== -->
+    <div class="view" data-view="materials">
+      <h2>Alınan İnşaat Malzemeleri</h2>
+      <div class="summary-grid" id="materialsSummary" style="margin-bottom:16px;"></div>
+      <div class="panel">
+        <h3>Yeni Malzeme Ekle</h3>
+        <form id="materialsForm" class="form-grid"></form>
+      </div>
+      <div class="panel">
+        <h3>Malzeme Listesi</h3>
+        <div class="filter-row">
+          <div class="field">
+            <label>Malzeme Ara</label>
+            <input type="text" id="materialsSearch" placeholder="malzeme / tedarikçi / not" />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead id="materialsHead"></thead>
+            <tbody id="materialsBody"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="materialsEmpty" style="display:none;">Henüz malzeme kaydı yok.</div>
+      </div>
+    </div>
+
+    <!-- ========== FATURALAR ========== -->
+    <div class="view" data-view="invoices">
+      <h2>Faturalar</h2>
+      <div class="summary-grid" id="invoicesSummary" style="margin-bottom:16px;"></div>
+      <div class="panel">
+        <h3>Yeni Fatura Ekle</h3>
+        <form id="invoicesForm" class="form-grid"></form>
+      </div>
+      <div class="panel">
+        <h3>Fatura Listesi</h3>
+        <div class="filter-row">
+          <div class="field">
+            <label>Fatura Ara</label>
+            <input type="text" id="invoicesSearch" placeholder="fatura no / firma / not" />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead id="invoicesHead"></thead>
+            <tbody id="invoicesBody"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="invoicesEmpty" style="display:none;">Henüz fatura kaydı yok.</div>
+      </div>
+    </div>
+
+    <!-- ========== SATILAN DAİRELER ========== -->
+    <div class="view" data-view="apartments">
+      <h2>Satılan Daireler</h2>
+      <div class="summary-grid" id="apartmentsSummary" style="margin-bottom:16px;"></div>
+      <div class="panel">
+        <h3>Yeni Daire Satışı Ekle</h3>
+        <form id="apartmentsForm" class="form-grid"></form>
+      </div>
+      <div class="panel">
+        <h3>Daire Listesi</h3>
+        <div class="filter-row">
+          <div class="field">
+            <label>Daire Ara</label>
+            <input type="text" id="apartmentsSearch" placeholder="daire / alıcı / not" />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead id="apartmentsHead"></thead>
+            <tbody id="apartmentsBody"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="apartmentsEmpty" style="display:none;">Henüz daire satışı yok.</div>
+      </div>
+    </div>
+
+    <!-- ========== STOK ========== -->
+    <div class="view" data-view="stock">
+      <h2>Stok</h2>
+
+      <div class="summary-grid" style="margin-bottom:16px;">
+        <div class="summary-card">
+          <span class="label">Ürün Çeşidi</span>
+          <span class="value" id="stockKinds">0</span>
+        </div>
+        <div class="summary-card blue">
+          <span class="label">Toplam Adet</span>
+          <span class="value" id="stockTotalQty">0</span>
+        </div>
+        <div class="summary-card yellow">
+          <span class="label">Kullanılan Adet</span>
+          <span class="value" id="stockUsedQty">0</span>
+        </div>
+        <div class="summary-card green">
+          <span class="label">Kalan Adet</span>
+          <span class="value" id="stockRemainQty">0</span>
+        </div>
+        <div class="summary-card purple">
+          <span class="label">Toplam Tutar</span>
+          <span class="value" id="stockTotalAmount">₺0,00</span>
+        </div>
+        <div class="summary-card blue">
+          <span class="label">Kalan Değer</span>
+          <span class="value" id="stockRemainValue">₺0,00</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Yeni Ürün Ekle</h3>
+        <form id="stockForm" class="form-grid">
+          <div class="field full">
+            <label for="stockName">Ürün Adı</label>
+            <input type="text" id="stockName" placeholder="Örn: Kalem, Koli, Kahve" required />
+          </div>
+          <div class="field">
+            <label for="stockDate">Tarih</label>
+            <input type="date" id="stockDate" required />
+          </div>
+          <div class="field">
+            <label for="stockQty">Toplam Adet</label>
+            <input type="number" id="stockQty" step="1" min="1" placeholder="0" required />
+          </div>
+          <div class="field">
+            <label for="stockAmount">Tutar (₺)</label>
+            <input type="number" id="stockAmount" step="0.01" min="0" placeholder="0,00" required />
+          </div>
+          <div class="field">
+            <label>Birim Fiyat</label>
+            <div class="tool-result"><span>Otomatik</span><strong id="stockFormUnit">₺0,00</strong></div>
+          </div>
+          <div class="field full">
+            <label for="stockNote">Not</label>
+            <input type="text" id="stockNote" placeholder="Açıklama (opsiyonel)" />
+          </div>
+          <div class="field full">
+            <button type="submit" class="primary" style="width:100%;">+ Stok Ekle</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h3>Stok Listesi</h3>
+        <div class="filter-row">
+          <div class="field">
+            <label>Ürün Ara</label>
+            <input type="text" id="stockSearch" placeholder="ürün adı / not" />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ürün</th>
+                <th>Tarih</th>
+                <th>Toplam</th>
+                <th>Kullanılan</th>
+                <th>Kalan</th>
+                <th>Birim Fiyat</th>
+                <th>Tutar</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="stockBody"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="stockEmpty" style="display:none;">Henüz stok kaydı yok.</div>
       </div>
     </div>
 
@@ -409,6 +613,105 @@
     </div>
   </div>
 
+  <!-- ============ STOK KULLAN MODAL ============ -->
+  <div class="modal-backdrop hidden" id="stockUseModal">
+    <div class="modal">
+      <h3>Stoktan Kullan</h3>
+      <p id="stockUseName" class="stock-name" style="margin-bottom:10px;"></p>
+      <div class="tool-result"><span>Toplam</span><strong id="stockUseTotal">0</strong></div>
+      <div class="tool-result"><span>Kullanılan</span><strong id="stockUseUsed">0</strong></div>
+      <div class="tool-result" style="margin-bottom:14px;"><span>Kalan</span><strong id="stockUseRemaining">0</strong></div>
+      <form id="stockUseForm" class="form-grid">
+        <div class="field full">
+          <label for="stockUseQty">Kullanılacak Adet</label>
+          <input type="number" id="stockUseQty" step="1" min="1" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="ghost" id="stockUseCancel">İptal</button>
+          <button type="submit" class="primary">Kullan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ STOK DÜZENLE MODAL ============ -->
+  <div class="modal-backdrop hidden" id="stockEditModal">
+    <div class="modal">
+      <h3>Stok Kaydını Düzenle</h3>
+      <form id="stockEditForm" class="form-grid">
+        <div class="field full">
+          <label for="stockEditName">Ürün Adı</label>
+          <input type="text" id="stockEditName" required />
+        </div>
+        <div class="field">
+          <label for="stockEditDate">Tarih</label>
+          <input type="date" id="stockEditDate" required />
+        </div>
+        <div class="field">
+          <label for="stockEditQty">Toplam Adet</label>
+          <input type="number" id="stockEditQty" step="1" min="1" required />
+        </div>
+        <div class="field">
+          <label for="stockEditUsed">Kullanılan Adet</label>
+          <input type="number" id="stockEditUsed" step="1" min="0" required />
+        </div>
+        <div class="field">
+          <label for="stockEditAmount">Tutar (₺)</label>
+          <input type="number" id="stockEditAmount" step="0.01" min="0" required />
+        </div>
+        <div class="field">
+          <label>Kalan</label>
+          <div class="tool-result"><span>Otomatik</span><strong id="stockEditRemaining">0 adet</strong></div>
+        </div>
+        <div class="field full">
+          <label for="stockEditNote">Not</label>
+          <input type="text" id="stockEditNote" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="ghost" id="stockEditCancel">İptal</button>
+          <button type="submit" class="primary">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ MODÜL DÜZENLE MODAL ============ -->
+  <div class="modal-backdrop hidden" id="moduleEditModal">
+    <div class="modal">
+      <h3 id="moduleEditTitle">Kaydı Düzenle</h3>
+      <form id="moduleEditForm">
+        <div id="moduleEditFields" class="form-grid"></div>
+        <div class="modal-actions">
+          <button type="button" class="ghost" id="moduleEditCancel">İptal</button>
+          <button type="submit" class="primary">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ ÖDEME / TAHSİLAT MODAL ============ -->
+  <div class="modal-backdrop hidden" id="payModal">
+    <div class="modal">
+      <h3 id="payTitle">Ödeme Ekle</h3>
+      <p id="payName" class="stock-name" style="margin-bottom:10px;"></p>
+      <div class="tool-result"><span id="payTotalLabel">Toplam</span><strong id="payTotal">₺0,00</strong></div>
+      <div class="tool-result"><span id="payDoneLabel">Ödenen</span><strong id="payDone">₺0,00</strong></div>
+      <div class="tool-result" style="margin-bottom:14px;"><span>Kalan</span><strong id="payRemaining">₺0,00</strong></div>
+      <form id="payForm">
+        <div class="form-grid">
+          <div class="field full">
+            <label for="payAmount" id="payAmountLabel">Ödenecek Tutar (₺)</label>
+            <input type="number" id="payAmount" step="0.01" min="0.01" required />
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="ghost" id="payCancel">İptal</button>
+            <button type="submit" class="primary" id="paySubmit">Ödeme Ekle</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <footer>Muhasebe Defteri • Firebase Firestore ile senkronize</footer>
 
   <div id="toast"></div>
@@ -440,12 +743,20 @@
     let editingId = null;
     let currentView = "summary";
 
+    // Stok durumu
+    let stocks = [];
+    let unsubscribeStock = null;
+    let stockUsingId = null;
+    let stockEditingId = null;
+
     // ================= YARDIMCILAR =================
     const $ = (id) => document.getElementById(id);
     const tl = new Intl.NumberFormat("tr-TR", {
       style: "currency", currency: "TRY", minimumFractionDigits: 2
     });
     const fmt = (n) => tl.format(Number(n) || 0);
+    const qtyFmt = new Intl.NumberFormat("tr-TR");
+    const fmtQty = (n) => qtyFmt.format(Number(n) || 0);
 
     function toast(msg, isError = false) {
       const el = $("toast");
@@ -521,6 +832,8 @@
       if (view === "records") renderRecords();
       if (view === "change") renderChange();
       if (view === "category") renderCategory();
+      if (view === "stock") renderStock();
+      if (MODULE_DEFS[view]) renderModule(view);
       if (view === "summary") renderSummary();
     }
 
@@ -561,6 +874,31 @@
       });
     }
 
+    // ================= STOK FIREBASE DİNLE =================
+    function listenStock() {
+      if (unsubscribeStock) unsubscribeStock();
+      const q = query(collection(db, "stock"), orderBy("date", "desc"));
+      unsubscribeStock = onSnapshot(q, (snap) => {
+        stocks = snap.docs.map((d) => {
+          const data = d.data();
+          return {
+            id: d.id,
+            name: data.name || "Ürün",
+            date: data.date || "",
+            total: Math.max(0, Number(data.total) || 0),
+            used: Math.max(0, Number(data.used) || 0),
+            amount: Number(data.amount) || 0,
+            note: data.note || "",
+            createdAt: data.createdAt?.toMillis?.() || 0
+          };
+        });
+        renderStock();
+      }, (err) => {
+        console.error(err);
+        toast("Stok verileri yüklenemedi: " + err.message, true);
+      });
+    }
+
     // ================= RENDER =================
     function renderAll() {
       renderSummary();
@@ -568,6 +906,8 @@
       if (currentView === "change") renderChange();
       if (currentView === "category") renderCategory();
       if (currentView === "chart") renderChart();
+      if (currentView === "stock") renderStock();
+      if (MODULE_DEFS[currentView]) renderModule(currentView);
     }
 
     function renderSummary() {
@@ -712,6 +1052,124 @@
         `;
         body.appendChild(tr);
       });
+    }
+
+    // ================= STOK =================
+    function stockUnit(s) {
+      return s.total > 0 ? s.amount / s.total : 0;
+    }
+
+    function getFilteredStocks() {
+      const search = ($("stockSearch").value || "").trim().toLowerCase();
+      return stocks
+        .filter((s) => !search || (s.name + " " + s.note).toLowerCase().includes(search))
+        .sort((a, b) => {
+          const byDate = (b.date || "").localeCompare(a.date || "");
+          if (byDate !== 0) return byDate;
+          return (a.name || "").localeCompare(b.name || "", "tr");
+        });
+    }
+
+    function renderStock() {
+      const list = getFilteredStocks();
+      const body = $("stockBody");
+      body.innerHTML = "";
+      $("stockEmpty").style.display = list.length ? "none" : "block";
+      $("stockEmpty").textContent = stocks.length
+        ? "Aramanıza uygun stok kaydı yok."
+        : "Henüz stok kaydı yok.";
+
+      let totalQty = 0, usedQty = 0, totalAmount = 0, remainingValue = 0;
+      stocks.forEach((s) => {
+        const remaining = Math.max(0, s.total - s.used);
+        totalQty += s.total;
+        usedQty += s.used;
+        totalAmount += s.amount;
+        remainingValue += remaining * stockUnit(s);
+      });
+      $("stockKinds").textContent = fmtQty(stocks.length);
+      $("stockTotalQty").textContent = fmtQty(totalQty);
+      $("stockUsedQty").textContent = fmtQty(usedQty);
+      $("stockRemainQty").textContent = fmtQty(Math.max(0, totalQty - usedQty));
+      $("stockTotalAmount").textContent = fmt(totalAmount);
+      $("stockRemainValue").textContent = fmt(remainingValue);
+
+      list.forEach((s) => {
+        const remaining = Math.max(0, s.total - s.used);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>
+            <div class="stock-name">${escapeHtml(s.name)}</div>
+            ${s.note ? `<div class="stock-note">${escapeHtml(s.note)}</div>` : ""}
+          </td>
+          <td>${s.date || "-"}</td>
+          <td class="stock-qty">${fmtQty(s.total)}</td>
+          <td class="stock-qty stock-used">${fmtQty(s.used)}</td>
+          <td class="stock-qty ${remaining === 0 ? "stock-zero" : "stock-remaining"}">${fmtQty(remaining)}</td>
+          <td>${fmt(stockUnit(s))}</td>
+          <td class="amount">${fmt(s.amount)}</td>
+          <td style="white-space:nowrap;">
+            ${remaining > 0
+              ? `<button class="ghost stock-use-btn" data-stock-use="${s.id}" title="Stoktan kullan">Kullan</button>`
+              : `<span class="badge gider">Tükendi</span>`}
+            <button class="ghost" data-stock-edit="${s.id}" title="Düzenle" style="padding:6px 9px;">✎</button>
+            <button class="danger" data-stock-del="${s.id}" title="Sil" style="padding:6px 9px;">✕</button>
+          </td>
+        `;
+        body.appendChild(tr);
+      });
+    }
+
+    function updateStockFormUnit() {
+      const qty = Number($("stockQty").value) || 0;
+      const amount = Number($("stockAmount").value) || 0;
+      $("stockFormUnit").textContent = fmt(qty > 0 ? amount / qty : 0);
+    }
+
+    function openStockUse(id) {
+      const s = stocks.find((x) => x.id === id);
+      if (!s) return;
+      const remaining = Math.max(0, s.total - s.used);
+      if (remaining <= 0) { toast("Bu üründen kullanılabilir adet kalmadı.", true); return; }
+      stockUsingId = id;
+      $("stockUseName").textContent = s.name;
+      $("stockUseTotal").textContent = fmtQty(s.total);
+      $("stockUseUsed").textContent = fmtQty(s.used);
+      $("stockUseRemaining").textContent = fmtQty(remaining);
+      $("stockUseQty").max = String(remaining);
+      $("stockUseQty").value = 1;
+      $("stockUseModal").classList.remove("hidden");
+      setTimeout(() => { $("stockUseQty").focus(); $("stockUseQty").select(); }, 50);
+    }
+
+    function closeStockUse() {
+      $("stockUseModal").classList.add("hidden");
+      stockUsingId = null;
+    }
+
+    function openStockEdit(id) {
+      const s = stocks.find((x) => x.id === id);
+      if (!s) return;
+      stockEditingId = id;
+      $("stockEditName").value = s.name;
+      $("stockEditDate").value = s.date;
+      $("stockEditQty").value = s.total;
+      $("stockEditUsed").value = s.used;
+      $("stockEditAmount").value = s.amount;
+      $("stockEditNote").value = s.note;
+      updateStockEditPreview();
+      $("stockEditModal").classList.remove("hidden");
+    }
+
+    function closeStockEdit() {
+      $("stockEditModal").classList.add("hidden");
+      stockEditingId = null;
+    }
+
+    function updateStockEditPreview() {
+      const total = Number($("stockEditQty").value) || 0;
+      const used = Number($("stockEditUsed").value) || 0;
+      $("stockEditRemaining").textContent = fmtQty(Math.max(0, total - used)) + " adet";
     }
 
     // ================= GRAFİK =================
@@ -1047,6 +1505,574 @@
       } catch (err) { toast("Güncellenemedi: " + err.message, true); }
     });
 
+    // ================= STOK İŞLEMLERİ =================
+    $("stockForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = $("stockName").value.trim();
+      const date = $("stockDate").value;
+      const total = Number($("stockQty").value);
+      const amount = parseFloat($("stockAmount").value);
+      const note = $("stockNote").value.trim();
+      if (!name || !date || !Number.isInteger(total) || total < 1 || !isFinite(amount) || amount < 0) {
+        toast("Lütfen ürün adı, tarih, geçerli adet ve tutar girin.", true);
+        return;
+      }
+      try {
+        await addDoc(collection(db, "stock"), {
+          name, date, total, used: 0, amount, note, createdAt: serverTimestamp()
+        });
+        $("stockForm").reset();
+        $("stockDate").value = todayISO();
+        updateStockFormUnit();
+        toast("Stok kaydı eklendi ✓");
+      } catch (err) {
+        console.error(err);
+        toast("Stok kaydı eklenemedi: " + err.message, true);
+      }
+    });
+
+    ["stockQty", "stockAmount"].forEach((id) => $(id).addEventListener("input", updateStockFormUnit));
+    $("stockSearch").addEventListener("input", renderStock);
+
+    $("stockBody").addEventListener("click", async (e) => {
+      const use = e.target.closest("[data-stock-use]");
+      if (use) { openStockUse(use.dataset.stockUse); return; }
+      const edit = e.target.closest("[data-stock-edit]");
+      if (edit) { openStockEdit(edit.dataset.stockEdit); return; }
+      const del = e.target.closest("[data-stock-del]");
+      if (del) {
+        const s = stocks.find((x) => x.id === del.dataset.stockDel);
+        if (!confirm(`Bu stok kaydını silmek istediğinize emin misiniz?${s ? " (" + s.name + ")" : ""}`)) return;
+        try { await deleteDoc(doc(db, "stock", del.dataset.stockDel)); toast("Stok kaydı silindi."); }
+        catch (err) { console.error(err); toast("Silinemedi: " + err.message, true); }
+      }
+    });
+
+    $("stockUseForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const s = stocks.find((x) => x.id === stockUsingId);
+      if (!s) { closeStockUse(); return; }
+      const qty = Number($("stockUseQty").value);
+      const remaining = Math.max(0, s.total - s.used);
+      if (!Number.isInteger(qty) || qty < 1 || qty > remaining) {
+        toast(`Geçerli bir adet girin (1–${fmtQty(remaining)}).`, true);
+        return;
+      }
+      try {
+        await updateDoc(doc(db, "stock", s.id), { used: s.used + qty });
+        closeStockUse();
+        toast(`Kullanıldı ✓ Kalan: ${fmtQty(remaining - qty)}`);
+      } catch (err) {
+        console.error(err);
+        toast("Güncellenemedi: " + err.message, true);
+      }
+    });
+    $("stockUseCancel").addEventListener("click", closeStockUse);
+
+    $("stockEditForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!stockEditingId) return;
+      const name = $("stockEditName").value.trim();
+      const date = $("stockEditDate").value;
+      const total = Number($("stockEditQty").value);
+      const used = Number($("stockEditUsed").value);
+      const amount = parseFloat($("stockEditAmount").value);
+      const note = $("stockEditNote").value.trim();
+      if (!name || !date || !Number.isInteger(total) || total < 1) {
+        toast("Lütfen ürün adı, tarih ve geçerli toplam adet girin.", true);
+        return;
+      }
+      if (!Number.isInteger(used) || used < 0 || used > total) {
+        toast("Kullanılan adet 0 ile toplam adet arasında olmalı.", true);
+        return;
+      }
+      if (!isFinite(amount) || amount < 0) {
+        toast("Geçerli bir tutar girin.", true);
+        return;
+      }
+      try {
+        await updateDoc(doc(db, "stock", stockEditingId), { name, date, total, used, amount, note });
+        closeStockEdit();
+        toast("Stok kaydı güncellendi ✓");
+      } catch (err) {
+        console.error(err);
+        toast("Güncellenemedi: " + err.message, true);
+      }
+    });
+    ["stockEditQty", "stockEditUsed"].forEach((id) => $(id).addEventListener("input", updateStockEditPreview));
+    $("stockEditCancel").addEventListener("click", closeStockEdit);
+
+    // ================= İNŞAAT MODÜLLERİ =================
+    const csvNum = (n) => Number(n || 0).toFixed(2).replace(".", ",");
+    const csvQty = (n) => String(Number(n || 0)).replace(".", ",");
+
+    function standardEditDelete(moduleKey, id) {
+      return `<button class="ghost" data-module-edit="${id}" data-module="${moduleKey}" title="Düzenle" style="padding:6px 9px;">✎</button>
+        <button class="danger" data-module-del="${id}" data-module="${moduleKey}" title="Sil" style="padding:6px 9px;">✕</button>`;
+    }
+
+    const MODULE_DEFS = {
+      subcontractors: {
+        collection: "subcontractors",
+        title: "Taşeron Firmalar",
+        singular: "Taşeron",
+        addLabel: "Taşeron Ekle",
+        emptyText: "Henüz taşeron kaydı yok.",
+        dateField: "date",
+        fields: [
+          { key: "name", label: "Firma Adı", type: "text", required: true, full: true, placeholder: "Örn: ABC Elektrik Ltd. Şti." },
+          { key: "date", label: "Tarih", type: "date", required: true },
+          { key: "phone", label: "Telefon", type: "text", placeholder: "05xx xxx xx xx" },
+          { key: "work", label: "İş / Açıklama", type: "text", placeholder: "Örn: Elektrik tesisatı" },
+          { key: "amount", label: "Sözleşme Tutarı (₺)", type: "money", required: true },
+          { key: "paid", label: "Ödenen (₺)", type: "money", default: 0 },
+          { key: "note", label: "Not", type: "text", full: true }
+        ],
+        searchFields: ["name", "work", "phone", "note"],
+        docTitle: (d) => d.name,
+        validate: (d) => d.paid > d.amount ? "Ödenen tutar sözleşme tutarından büyük olamaz." : null,
+        summaries: (docs) => {
+          const total = docs.reduce((s, d) => s + d.amount, 0);
+          const paid = docs.reduce((s, d) => s + d.paid, 0);
+          return [
+            { label: "Firma Sayısı", value: fmtQty(docs.length) },
+            { label: "Toplam Sözleşme", value: fmt(total), cls: "purple" },
+            { label: "Ödenen", value: fmt(paid), cls: "yellow" },
+            { label: "Kalan", value: fmt(Math.max(0, total - paid)), cls: "green" }
+          ];
+        },
+        columns: [
+          { label: "Firma", value: (d) => `<strong>${escapeHtml(d.name)}</strong>${d.work ? `<div class="stock-note">${escapeHtml(d.work)}</div>` : ""}` },
+          { label: "Telefon", value: (d) => escapeHtml(d.phone) || "-" },
+          { label: "Tarih", value: (d) => d.date || "-" },
+          { label: "Sözleşme", value: (d) => fmt(d.amount) },
+          { label: "Ödenen", value: (d) => fmt(d.paid), cls: "stock-used" },
+          { label: "Kalan", value: (d) => fmt(Math.max(0, d.amount - d.paid)), cls: (d) => d.amount - d.paid <= 0.0001 ? "stock-zero" : "stock-remaining" }
+        ],
+        rowActions: (d) => {
+          const remaining = Math.max(0, d.amount - d.paid);
+          return `${remaining > 0 ? `<button class="ghost stock-use-btn" data-pay="${d.id}" data-module="subcontractors">Ödeme</button>` : `<span class="badge gelir">Ödendi</span>`} ${standardEditDelete("subcontractors", d.id)}`;
+        },
+        payment: {
+          field: "paid", totalField: "amount", title: "Ödeme Ekle",
+          totalLabel: "Sözleşme Tutarı", doneLabel: "Ödenen",
+          amountLabel: "Ödenecek Tutar (₺)", submitLabel: "Ödeme Ekle", toast: "Ödeme eklendi"
+        },
+        csv: (list) => ({
+          header: ["Firma", "Tarih", "Telefon", "İş", "Sözleşme Tutarı", "Ödenen", "Kalan", "Not"],
+          rows: list.map((d) => [d.name, d.date, d.phone, d.work, csvNum(d.amount), csvNum(d.paid), csvNum(d.amount - d.paid), d.note])
+        })
+      },
+      materials: {
+        collection: "materials",
+        title: "Alınan İnşaat Malzemeleri",
+        singular: "Malzeme",
+        addLabel: "Malzeme Ekle",
+        emptyText: "Henüz malzeme kaydı yok.",
+        dateField: "date",
+        fields: [
+          { key: "name", label: "Malzeme Adı", type: "text", required: true, full: true, placeholder: "Örn: Çimento, Demir, Tuğla" },
+          { key: "date", label: "Tarih", type: "date", required: true },
+          { key: "supplier", label: "Tedarikçi", type: "text", placeholder: "Firma / kişi" },
+          { key: "qty", label: "Miktar", type: "number", required: true, step: "0.01" },
+          { key: "unit", label: "Birim", type: "select", options: ["Adet", "Ton", "Kg", "m³", "m²", "m", "Paket", "Torba", "Diğer"], default: "Adet" },
+          { key: "amount", label: "Tutar (₺)", type: "money", required: true },
+          { key: "note", label: "Not", type: "text", full: true }
+        ],
+        searchFields: ["name", "supplier", "note"],
+        docTitle: (d) => d.name,
+        summaries: (docs) => {
+          const month = todayISO().slice(0, 7);
+          return [
+            { label: "Kalem Sayısı", value: fmtQty(docs.length) },
+            { label: "Toplam Tutar", value: fmt(docs.reduce((s, d) => s + d.amount, 0)), cls: "purple" },
+            { label: "Bu Ay Tutar", value: fmt(docs.filter((d) => monthKey(d.date) === month).reduce((s, d) => s + d.amount, 0)), cls: "blue" }
+          ];
+        },
+        columns: [
+          { label: "Malzeme", value: (d) => `<strong>${escapeHtml(d.name)}</strong>${d.supplier ? `<div class="stock-note">${escapeHtml(d.supplier)}</div>` : ""}` },
+          { label: "Tarih", value: (d) => d.date || "-" },
+          { label: "Miktar", value: (d) => `${fmtQty(d.qty)} ${escapeHtml(d.unit)}` },
+          { label: "Birim Fiyat", value: (d) => fmt(d.qty > 0 ? d.amount / d.qty : 0) },
+          { label: "Tutar", value: (d) => fmt(d.amount), cls: "amount" }
+        ],
+        rowActions: (d) => standardEditDelete("materials", d.id),
+        csv: (list) => ({
+          header: ["Malzeme", "Tarih", "Tedarikçi", "Miktar", "Birim", "Birim Fiyat", "Tutar", "Not"],
+          rows: list.map((d) => [d.name, d.date, d.supplier, csvQty(d.qty), d.unit, csvNum(d.qty > 0 ? d.amount / d.qty : 0), csvNum(d.amount), d.note])
+        })
+      },
+      invoices: {
+        collection: "invoices",
+        title: "Faturalar",
+        singular: "Fatura",
+        addLabel: "Fatura Ekle",
+        emptyText: "Henüz fatura kaydı yok.",
+        dateField: "date",
+        fields: [
+          { key: "no", label: "Fatura No", type: "text", required: true, placeholder: "Örn: 2026-001" },
+          { key: "date", label: "Tarih", type: "date", required: true },
+          { key: "firm", label: "Firma / Kişi", type: "text", required: true },
+          { key: "type", label: "Tür", type: "select", options: ["Alış", "Satış"], default: "Alış" },
+          { key: "amount", label: "Tutar (₺)", type: "money", required: true },
+          { key: "paid", label: "Durum", type: "bool", default: false },
+          { key: "note", label: "Not", type: "text", full: true }
+        ],
+        searchFields: ["no", "firm", "note"],
+        docTitle: (d) => `${d.no} - ${d.firm}`,
+        summaries: (docs) => {
+          const alis = docs.filter((d) => d.type === "Alış").reduce((s, d) => s + d.amount, 0);
+          const satis = docs.filter((d) => d.type === "Satış").reduce((s, d) => s + d.amount, 0);
+          const unpaid = docs.filter((d) => !d.paid).reduce((s, d) => s + d.amount, 0);
+          return [
+            { label: "Fatura Sayısı", value: fmtQty(docs.length) },
+            { label: "Toplam Tutar", value: fmt(alis + satis), cls: "purple" },
+            { label: "Alış Toplamı", value: fmt(alis), cls: "yellow" },
+            { label: "Satış Toplamı", value: fmt(satis), cls: "green" },
+            { label: "Ödenmeyen", value: fmt(unpaid), cls: "red" }
+          ];
+        },
+        columns: [
+          { label: "Fatura No", value: (d) => `<strong>${escapeHtml(d.no)}</strong>` },
+          { label: "Tarih", value: (d) => d.date || "-" },
+          { label: "Firma / Kişi", value: (d) => escapeHtml(d.firm) },
+          { label: "Tür", value: (d) => `<span class="badge ${d.type === "Satış" ? "gelir" : "gider"}">${escapeHtml(d.type)}</span>` },
+          { label: "Tutar", value: (d) => fmt(d.amount), cls: "amount" },
+          { label: "Durum", value: (d) => d.paid ? `<span class="badge gelir">Ödendi</span>` : `<span class="badge gider">Ödenmedi</span>` }
+        ],
+        rowActions: (d) => `<button class="ghost stock-use-btn" data-toggle-paid="${d.id}">${d.paid ? "Ödenmedi" : "Ödendi"}</button> ${standardEditDelete("invoices", d.id)}`,
+        csv: (list) => ({
+          header: ["Fatura No", "Tarih", "Firma / Kişi", "Tür", "Tutar", "Durum", "Not"],
+          rows: list.map((d) => [d.no, d.date, d.firm, d.type, csvNum(d.amount), d.paid ? "Ödendi" : "Ödenmedi", d.note])
+        })
+      },
+      apartments: {
+        collection: "apartments",
+        title: "Satılan Daireler",
+        singular: "Daire",
+        addLabel: "Daire Ekle",
+        emptyText: "Henüz daire satışı yok.",
+        dateField: "date",
+        fields: [
+          { key: "unit", label: "Daire No / Blok", type: "text", required: true, full: true, placeholder: "Örn: A Blok 3. Kat Daire 5" },
+          { key: "buyer", label: "Alıcı", type: "text", required: true },
+          { key: "date", label: "Satış Tarihi", type: "date", required: true },
+          { key: "amount", label: "Satış Fiyatı (₺)", type: "money", required: true },
+          { key: "collected", label: "Alınan (₺)", type: "money", default: 0 },
+          { key: "note", label: "Not", type: "text", full: true }
+        ],
+        searchFields: ["unit", "buyer", "note"],
+        docTitle: (d) => d.unit,
+        validate: (d) => d.collected > d.amount ? "Alınan tutar satış fiyatından büyük olamaz." : null,
+        summaries: (docs) => {
+          const total = docs.reduce((s, d) => s + d.amount, 0);
+          const got = docs.reduce((s, d) => s + d.collected, 0);
+          return [
+            { label: "Satılan Daire", value: fmtQty(docs.length) },
+            { label: "Toplam Satış", value: fmt(total), cls: "purple" },
+            { label: "Alınan", value: fmt(got), cls: "yellow" },
+            { label: "Kalan", value: fmt(Math.max(0, total - got)), cls: "green" }
+          ];
+        },
+        columns: [
+          { label: "Daire", value: (d) => `<strong>${escapeHtml(d.unit)}</strong>${d.note ? `<div class="stock-note">${escapeHtml(d.note)}</div>` : ""}` },
+          { label: "Alıcı", value: (d) => escapeHtml(d.buyer) },
+          { label: "Satış Tarihi", value: (d) => d.date || "-" },
+          { label: "Satış Fiyatı", value: (d) => fmt(d.amount) },
+          { label: "Alınan", value: (d) => fmt(d.collected), cls: "stock-used" },
+          { label: "Kalan", value: (d) => fmt(Math.max(0, d.amount - d.collected)), cls: (d) => d.amount - d.collected <= 0.0001 ? "stock-zero" : "stock-remaining" }
+        ],
+        rowActions: (d) => {
+          const remaining = Math.max(0, d.amount - d.collected);
+          return `${remaining > 0 ? `<button class="ghost stock-use-btn" data-pay="${d.id}" data-module="apartments">Tahsilat</button>` : `<span class="badge gelir">Tamamlandı</span>`} ${standardEditDelete("apartments", d.id)}`;
+        },
+        payment: {
+          field: "collected", totalField: "amount", title: "Tahsilat Ekle",
+          totalLabel: "Satış Fiyatı", doneLabel: "Alınan",
+          amountLabel: "Tahsil Edilecek Tutar (₺)", submitLabel: "Tahsilat Ekle", toast: "Tahsilat eklendi"
+        },
+        csv: (list) => ({
+          header: ["Daire", "Alıcı", "Satış Tarihi", "Satış Fiyatı", "Alınan", "Kalan", "Not"],
+          rows: list.map((d) => [d.unit, d.buyer, d.date, csvNum(d.amount), csvNum(d.collected), csvNum(d.amount - d.collected), d.note])
+        })
+      }
+    };
+
+    const MODULE_STATE = {};
+    let moduleEdit = { key: null, id: null };
+    let modulePay = { key: null, id: null };
+
+    function fieldHtml(f, value, prefix) {
+      const id = `${prefix}_${f.key}`;
+      let control = "";
+      if (f.type === "select") {
+        const opts = f.options.map((o) => (typeof o === "string" ? { value: o, label: o } : o));
+        control = `<select id="${id}">${opts.map((o) => `<option value="${escapeHtml(o.value)}"${String(o.value) === String(value) ? " selected" : ""}>${escapeHtml(o.label)}</option>`).join("")}</select>`;
+      } else if (f.type === "bool") {
+        control = `<select id="${id}"><option value="false"${value ? "" : " selected"}>Ödenmedi</option><option value="true"${value ? " selected" : ""}>Ödendi</option></select>`;
+      } else {
+        const type = f.type === "date" ? "date" : (f.type === "money" || f.type === "number") ? "number" : "text";
+        const attrs = [];
+        if (f.required) attrs.push("required");
+        if (type === "number") attrs.push(`step="${f.type === "number" ? (f.step || "0.01") : "0.01"}"`);
+        if (f.type === "money" || f.type === "number") attrs.push('min="0"');
+        if (f.placeholder) attrs.push(`placeholder="${escapeHtml(f.placeholder)}"`);
+        control = `<input type="${type}" id="${id}" value="${escapeHtml(value ?? "")}" ${attrs.join(" ")} />`;
+      }
+      return `<div class="field${f.full ? " full" : ""}"><label for="${id}">${escapeHtml(f.label)}</label>${control}</div>`;
+    }
+
+    function renderModuleForm(key) {
+      const def = MODULE_DEFS[key];
+      const form = $(key + "Form");
+      form.innerHTML = def.fields.map((f) => {
+        const value = f.type === "date" ? todayISO() : (f.default !== undefined ? f.default : (f.type === "bool" ? false : ""));
+        return fieldHtml(f, value, key + "Form");
+      }).join("") + `<div class="field full"><button type="submit" class="primary" style="width:100%;">+ ${escapeHtml(def.addLabel)}</button></div>`;
+    }
+
+    function readModuleForm(prefix, def) {
+      const data = {};
+      for (const f of def.fields) {
+        const el = $(`${prefix}_${f.key}`);
+        if (!el) continue;
+        if (f.type === "bool") data[f.key] = el.value === "true";
+        else if (f.type === "money" || f.type === "number") data[f.key] = Number(el.value);
+        else data[f.key] = el.value.trim();
+      }
+      return data;
+    }
+
+    function validateModuleForm(def, data) {
+      for (const f of def.fields) {
+        const v = data[f.key];
+        if (f.required && (v === "" || v === null || v === undefined)) return `${f.label} alanı zorunlu.`;
+        if (f.type === "money" || f.type === "number") {
+          if (!isFinite(v)) return `${f.label} geçerli bir sayı olmalı.`;
+          if (v < 0) return `${f.label} negatif olamaz.`;
+          if (f.required && v <= 0) return `${f.label} sıfırdan büyük olmalı.`;
+        }
+      }
+      return def.validate ? def.validate(data) : null;
+    }
+
+    function getModuleList(key) {
+      const def = MODULE_DEFS[key];
+      const state = MODULE_STATE[key];
+      const search = ($(key + "Search").value || "").trim().toLowerCase();
+      return state.docs
+        .filter((d) => !search || def.searchFields.some((f) => String(d[f] ?? "").toLowerCase().includes(search)))
+        .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+    }
+
+    function renderModule(key) {
+      const def = MODULE_DEFS[key];
+      const state = MODULE_STATE[key];
+      if (!state) return;
+      const summaryEl = $(key + "Summary");
+      if (summaryEl) {
+        summaryEl.innerHTML = def.summaries(state.docs).map((s) =>
+          `<div class="summary-card ${s.cls || ""}"><span class="label">${escapeHtml(s.label)}</span><span class="value">${s.value}</span></div>`
+        ).join("");
+      }
+      const list = getModuleList(key);
+      const head = $(key + "Head");
+      if (head) head.innerHTML = `<tr>${def.columns.map((c) => `<th>${escapeHtml(c.label)}</th>`).join("")}<th></th></tr>`;
+      const body = $(key + "Body");
+      if (body) {
+        body.innerHTML = list.map((d) => {
+          const cells = def.columns.map((c) => {
+            const cls = typeof c.cls === "function" ? c.cls(d) : (c.cls || "");
+            return `<td class="${cls}">${c.value(d)}</td>`;
+          }).join("");
+          return `<tr>${cells}<td style="white-space:nowrap;">${def.rowActions(d)}</td></tr>`;
+        }).join("");
+      }
+      const empty = $(key + "Empty");
+      if (empty) {
+        empty.style.display = list.length ? "none" : "block";
+        empty.textContent = state.docs.length ? "Aramanıza uygun kayıt yok." : def.emptyText;
+      }
+    }
+
+    function listenModule(key) {
+      const def = MODULE_DEFS[key];
+      const state = MODULE_STATE[key];
+      if (!state) return;
+      if (state.unsub) state.unsub();
+      const q = query(collection(db, def.collection), orderBy(def.dateField || "date", "desc"));
+      state.unsub = onSnapshot(q, (snap) => {
+        state.docs = snap.docs.map((d) => {
+          const data = d.data();
+          const row = { id: d.id };
+          def.fields.forEach((f) => {
+            if (f.type === "bool") row[f.key] = !!data[f.key];
+            else if (f.type === "money" || f.type === "number") row[f.key] = Math.max(0, Number(data[f.key]) || 0);
+            else row[f.key] = data[f.key] ?? "";
+          });
+          return row;
+        });
+        renderModule(key);
+      }, (err) => {
+        console.error(err);
+        toast(`${def.title} yüklenemedi: ` + err.message, true);
+      });
+    }
+
+    function openModuleEdit(moduleKey, id) {
+      const def = MODULE_DEFS[moduleKey];
+      const state = MODULE_STATE[moduleKey];
+      const docData = state?.docs.find((d) => d.id === id);
+      if (!docData) return;
+      moduleEdit = { key: moduleKey, id };
+      $("moduleEditTitle").textContent = `${def.singular} Düzenle`;
+      $("moduleEditFields").innerHTML = def.fields.map((f) => fieldHtml(f, docData[f.key], "moduleEdit")).join("");
+      $("moduleEditModal").classList.remove("hidden");
+    }
+
+    function closeModuleEdit() {
+      $("moduleEditModal").classList.add("hidden");
+      moduleEdit = { key: null, id: null };
+    }
+
+    function openPay(moduleKey, id) {
+      const def = MODULE_DEFS[moduleKey];
+      if (!def.payment) return;
+      const state = MODULE_STATE[moduleKey];
+      const docData = state?.docs.find((d) => d.id === id);
+      if (!docData) return;
+      const pay = def.payment;
+      const total = docData[pay.totalField] || 0;
+      const done = docData[pay.field] || 0;
+      const remaining = Math.max(0, total - done);
+      if (remaining <= 0.0001) { toast("Kalan tutar yok.", true); return; }
+      modulePay = { key: moduleKey, id };
+      $("payTitle").textContent = pay.title;
+      $("payName").textContent = def.docTitle(docData);
+      $("payTotalLabel").textContent = pay.totalLabel;
+      $("payTotal").textContent = fmt(total);
+      $("payDoneLabel").textContent = pay.doneLabel;
+      $("payDone").textContent = fmt(done);
+      $("payRemaining").textContent = fmt(remaining);
+      $("payAmountLabel").textContent = pay.amountLabel;
+      $("paySubmit").textContent = pay.submitLabel;
+      $("payAmount").max = String(remaining);
+      $("payAmount").value = "";
+      $("payModal").classList.remove("hidden");
+      setTimeout(() => $("payAmount").focus(), 50);
+    }
+
+    function closePay() {
+      $("payModal").classList.add("hidden");
+      modulePay = { key: null, id: null };
+    }
+
+    async function deleteModuleDoc(moduleKey, id) {
+      const def = MODULE_DEFS[moduleKey];
+      const state = MODULE_STATE[moduleKey];
+      const docData = state?.docs.find((d) => d.id === id);
+      const title = docData && def.docTitle ? def.docTitle(docData) : "";
+      if (!confirm(`Bu ${def.singular.toLowerCase()} kaydını silmek istediğinize emin misiniz?${title ? " (" + title + ")" : ""}`)) return;
+      try {
+        await deleteDoc(doc(db, def.collection, id));
+        toast("Kayıt silindi.");
+      } catch (err) {
+        console.error(err);
+        toast("Silinemedi: " + err.message, true);
+      }
+    }
+
+    async function toggleInvoicePaid(id) {
+      const state = MODULE_STATE.invoices;
+      const docData = state?.docs.find((d) => d.id === id);
+      if (!docData) return;
+      try {
+        await updateDoc(doc(db, "invoices", id), { paid: !docData.paid });
+        toast(!docData.paid ? "Fatura ödendi olarak işaretlendi." : "Fatura ödenmedi olarak işaretlendi.");
+      } catch (err) {
+        console.error(err);
+        toast("Güncellenemedi: " + err.message, true);
+      }
+    }
+
+    $("moduleEditForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!moduleEdit.key) return;
+      const def = MODULE_DEFS[moduleEdit.key];
+      const data = readModuleForm("moduleEdit", def);
+      const err = validateModuleForm(def, data);
+      if (err) { toast(err, true); return; }
+      try {
+        await updateDoc(doc(db, def.collection, moduleEdit.id), data);
+        closeModuleEdit();
+        toast(`${def.singular} güncellendi ✓`);
+      } catch (err) {
+        console.error(err);
+        toast("Güncellenemedi: " + err.message, true);
+      }
+    });
+    $("moduleEditCancel").addEventListener("click", closeModuleEdit);
+
+    $("payForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!modulePay.key) return;
+      const def = MODULE_DEFS[modulePay.key];
+      const pay = def.payment;
+      const state = MODULE_STATE[modulePay.key];
+      const docData = state?.docs.find((d) => d.id === modulePay.id);
+      if (!docData) { closePay(); return; }
+      const amount = Number($("payAmount").value);
+      const remaining = Math.max(0, (docData[pay.totalField] || 0) - (docData[pay.field] || 0));
+      if (!isFinite(amount) || amount <= 0 || amount > remaining + 0.0001) {
+        toast(`Geçerli bir tutar girin (1 – ${fmt(remaining)}).`, true);
+        return;
+      }
+      try {
+        const newDone = Math.round(((docData[pay.field] || 0) + amount) * 100) / 100;
+        await updateDoc(doc(db, def.collection, modulePay.id), { [pay.field]: newDone });
+        closePay();
+        toast(pay.toast + " ✓");
+      } catch (err) {
+        console.error(err);
+        toast("Güncellenemedi: " + err.message, true);
+      }
+    });
+    $("payCancel").addEventListener("click", closePay);
+
+    function initModules() {
+      Object.keys(MODULE_DEFS).forEach((key) => {
+        const def = MODULE_DEFS[key];
+        MODULE_STATE[key] = { docs: [], unsub: null };
+        renderModuleForm(key);
+        renderModule(key);
+        $(key + "Search").addEventListener("input", () => renderModule(key));
+        $(key + "Form").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const data = readModuleForm(key + "Form", def);
+          const err = validateModuleForm(def, data);
+          if (err) { toast(err, true); return; }
+          try {
+            await addDoc(collection(db, def.collection), { ...data, createdAt: serverTimestamp() });
+            renderModuleForm(key);
+            toast(`${def.singular} eklendi ✓`);
+          } catch (err2) {
+            console.error(err2);
+            toast("Kayıt eklenemedi: " + err2.message, true);
+          }
+        });
+        $(key + "Body").addEventListener("click", async (e) => {
+          const payBtn = e.target.closest("[data-pay]");
+          if (payBtn) { openPay(payBtn.dataset.module, payBtn.dataset.pay); return; }
+          const toggleBtn = e.target.closest("[data-toggle-paid]");
+          if (toggleBtn) { toggleInvoicePaid(toggleBtn.dataset.togglePaid); return; }
+          const editBtn = e.target.closest("[data-module-edit]");
+          if (editBtn) { openModuleEdit(editBtn.dataset.module, editBtn.dataset.moduleEdit); return; }
+          const delBtn = e.target.closest("[data-module-del]");
+          if (delBtn) { deleteModuleDoc(delBtn.dataset.module, delBtn.dataset.moduleDel); return; }
+        });
+      });
+    }
+
     // ================= FİLTRE =================
     ["filterSearch", "filterType", "filterFrom", "filterTo"].forEach((id) => {
       $(id).addEventListener("input", renderRecords);
@@ -1079,9 +2105,48 @@
     $("btnRefresh").addEventListener("click", () => {
       setLoading(true);
       listenRecords();
+      listenStock();
+      Object.keys(MODULE_DEFS).forEach(listenModule);
     });
 
+    function downloadCsv(header, rows, filename) {
+      const csv = [header, ...rows]
+        .map((row) => row.map((v) => `"${String(v ?? "").replaceAll('"', '""')}"`).join(";"))
+        .join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportStockCsv() {
+      const list = getFilteredStocks();
+      if (!list.length) { toast("İndirilecek stok kaydı yok.", true); return; }
+      const num = (n) => Number(n).toFixed(2).replace(".", ",");
+      const header = ["Ürün", "Tarih", "Toplam", "Kullanılan", "Kalan", "Birim Fiyat", "Tutar", "Not"];
+      const rows = list.map((s) => {
+        const remaining = Math.max(0, s.total - s.used);
+        return [s.name, s.date, s.total, s.used, remaining, num(stockUnit(s)), num(s.amount), s.note];
+      });
+      downloadCsv(header, rows, `stok_${todayISO()}.csv`);
+      toast("Stok CSV indirildi.");
+    }
+
+    function exportModuleCsv(key) {
+      const def = MODULE_DEFS[key];
+      const list = getModuleList(key);
+      if (!list.length) { toast("İndirilecek kayıt yok.", true); return; }
+      const { header, rows } = def.csv(list);
+      downloadCsv(header, rows, `${key}_${todayISO()}.csv`);
+      toast("CSV indirildi.");
+    }
+
     $("btnExportCsv").addEventListener("click", () => {
+      if (currentView === "stock") { exportStockCsv(); return; }
+      if (MODULE_DEFS[currentView]) { exportModuleCsv(currentView); return; }
       const list = getFilteredRecords();
       if (!list.length) { toast("İndirilecek kayıt yok.", true); return; }
       const header = ["Tarih", "Tür", "Kategori", "Not", "Tutar"];
@@ -1089,25 +2154,21 @@
         r.date, r.type === "gelir" ? "Gelir" : "Gider",
         r.category, r.note, r.amount.toFixed(2).replace(".", ",")
       ]);
-      const csv = [header, ...rows]
-        .map((row) => row.map((v) => `"${String(v).replaceAll('"', '""')}"`).join(";"))
-        .join("\n");
-      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `muhasebe_${todayISO()}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
+      downloadCsv(header, rows, `muhasebe_${todayISO()}.csv`);
       toast("CSV indirildi.");
     });
 
     // ================= BAŞLAT =================
     $("date").value = todayISO();
+    $("stockDate").value = todayISO();
+    updateStockFormUnit();
     calcRender();
     renderCalcHistory();
+    initModules();
     setLoading(true);
     listenRecords();
+    listenStock();
+    Object.keys(MODULE_DEFS).forEach(listenModule);
     showView("summary");
   </script>
 </body>
